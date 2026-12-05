@@ -326,16 +326,16 @@ public class DriverMode extends CustomLinearOp {
         // Launcher controls
         double launcherPower = 0.0;
 
-        if (gamepad2.left_trigger > 0.1
-                && gamepad2.right_trigger <= 0.1) {
-            launcherPower = gamepad2.left_trigger * 0.3;
-
-        } else if (gamepad2.right_trigger > 0.1
-                && gamepad2.left_trigger <= 0.1) {
-            launcherPower = -gamepad2.right_trigger * 0.3;
+        // Launcher controls
+        if (gamepad2.left_trigger > 0
+                && gamepad2.right_trigger == 0) {
+            launcherMotor.setPower(1.0);
+        } else if (gamepad2.right_trigger > 0
+                && gamepad2.left_trigger == 0) {
+            launcherMotor.setPower(-1.0);
+        } else {
+            launcherMotor.setPower(0);
         }
-
-        launcherMotor.setPower(launcherPower);
 
         telemetry.addData("Launcher Power", launcherPower);
         telemetry.addData("Launcher Encoder",
