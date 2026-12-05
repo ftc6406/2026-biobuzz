@@ -79,6 +79,8 @@ public class CustomLinearOp extends LinearOpMode {
 
     protected DcMotor intakeMotor;
 
+    protected DcMotor intakeMotor2;
+
     /**
      * Store the data required to run {@link Auto}.
      */
@@ -435,6 +437,7 @@ public class CustomLinearOp extends LinearOpMode {
         launcherMotor = hardwareMap.get(DcMotor.class, "launcherMotor");
 
         intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
+        intakeMotor2 = hardwareMap.get(DcMotor.class, "intakeMotor2");
 
         /*
          * Get camera ID to stream.
@@ -454,8 +457,10 @@ public class CustomLinearOp extends LinearOpMode {
 
         launcherMotor.setPower(0);
         intakeMotor.setPower(0);
+        intakeMotor2.setPower(0);
         launcherMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        intakeMotor2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         // Subclasses wait for Start after their own initialization.
 
