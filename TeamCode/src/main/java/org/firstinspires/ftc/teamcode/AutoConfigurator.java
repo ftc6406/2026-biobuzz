@@ -193,6 +193,8 @@ public class AutoConfigurator extends OpMode {
             return;
         }
 
+        telemetry.addLine(positionString);
+
         // Write the string to the file.
         try (FileWriter writer = new FileWriter(CONFIG_FILE, false)) {
             writer.write(positionString);
@@ -202,6 +204,9 @@ public class AutoConfigurator extends OpMode {
                               + CONFIG_FILE);
             telemetry.addLine(e.toString());
         }
+
+        telemetry.update();
+
     }
 
     @Override
