@@ -141,11 +141,11 @@ public abstract class Wheels {
         @Override
         public boolean isValid() {
             return (
-                lateralWheelDistance > 0.0
-                && longitudinalWheelDistance > 0.0
-                && ticksPerInch > 0.0
-                && maxMotorPower > 0.0
-                && maxMotorPower <= 1.0
+                    lateralWheelDistance > 0.0
+                            && longitudinalWheelDistance > 0.0
+                            && ticksPerInch > 0.0
+                            && maxMotorPower > 0.0
+                            && maxMotorPower <= 1.0
             );
         }
 
@@ -212,8 +212,9 @@ public abstract class Wheels {
         MOTORS = builder.motors;
 
         for (DcMotor motor : MOTORS) {
-            // Allow wheels to roll freely.
-            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            // Brake when drive power is zero.
+            motor.setPower(0);
+            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
             // Reset position to 0.
             motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -311,8 +312,8 @@ public abstract class Wheels {
      *                         backward.
      */
     public abstract void driveDistance(
-        double sidewaysDistance,
-        double forwardDistance
+            double sidewaysDistance,
+            double forwardDistance
     );
 
     /**

@@ -170,11 +170,11 @@ public class MecanumWheels extends Wheels {
         @Override
         public boolean isValid() {
             return (
-                super.isValid()
-                && frontLeftMotor != null
-                && frontRightMotor != null
-                && backLeftMotor != null
-                && backRightMotor != null
+                    super.isValid()
+                            && frontLeftMotor != null
+                            && frontRightMotor != null
+                            && backLeftMotor != null
+                            && backRightMotor != null
             );
 
         }
@@ -190,7 +190,14 @@ public class MecanumWheels extends Wheels {
          */
         @Override
         public MecanumWheels build() {
-            return isValid() ? new MecanumWheels(this) : null;
+            if (!isValid()) return null;
+            motors.clear();
+            motors.add(frontLeftMotor);
+            motors.add(frontRightMotor);
+            motors.add(backLeftMotor);
+            motors.add(backRightMotor);
+            if (motors.size() != 4) return null;
+            return new MecanumWheels(this);
 
         }
 
@@ -226,7 +233,7 @@ public class MecanumWheels extends Wheels {
 
         if (!builder.isValid()) {
             throw new IllegalArgumentException(
-                "MecanumWheels builder is invalid");
+                    "MecanumWheels builder is invalid");
         }
 
         FRONT_LEFT_MOTOR = builder.frontLeftMotor;
@@ -310,22 +317,21 @@ public class MecanumWheels extends Wheels {
         // For example, a power set of [-0.8, 0.2, 0.5, 0.4] should be scaled
         // by 0.8, not 0.5.
         double maxMagnitude = Math.max(
-            Math.max(
-                Math.abs(frontLeftPower),
-                Math.abs(frontRightPower)
-            ),
-            Math.max(
-                Math.abs(backLeftPower),
-                Math.abs(backRightPower)
-            )
+                Math.max(
+                        Math.abs(frontLeftPower),
+                        Math.abs(frontRightPower)
+                ),
+                Math.max(
+                        Math.abs(backLeftPower),
+                        Math.abs(backRightPower)
+                )
         );
 
-        if (maxMagnitude > MAX_MOTOR_POWER) {
-            frontLeftPower /= maxMagnitude;
-            frontRightPower /= maxMagnitude;
-            backLeftPower /= maxMagnitude;
-            backRightPower /= maxMagnitude;
-        }
+        double scale = MAX_MOTOR_POWER / Math.max(1.0, maxMagnitude);
+        frontLeftPower *= scale;
+        frontRightPower *= scale;
+        backLeftPower *= scale;
+        backRightPower *= scale;
 
         FRONT_LEFT_MOTOR.setPower(frontLeftPower);
         FRONT_RIGHT_MOTOR.setPower(frontRightPower);
@@ -372,21 +378,21 @@ public class MecanumWheels extends Wheels {
         drive(xPower, yPower, 0);
 
         int frontLeftTickPosition =
-            FRONT_LEFT_MOTOR.getCurrentPosition() + (int) (
-                (sidewaysDistance - forwardDistance) * TICKS_PER_INCH
-            );
+                FRONT_LEFT_MOTOR.getCurrentPosition() + (int) (
+                        (sidewaysDistance - forwardDistance) * TICKS_PER_INCH
+                );
         int frontRightTickPosition =
-            FRONT_RIGHT_MOTOR.getCurrentPosition() - (int) (
-                (-sidewaysDistance + forwardDistance) * TICKS_PER_INCH
-            );
+                FRONT_RIGHT_MOTOR.getCurrentPosition() - (int) (
+                        (-sidewaysDistance + forwardDistance) * TICKS_PER_INCH
+                );
         int backLeftTickPosition =
-            BACK_LEFT_MOTOR.getCurrentPosition() + (int) (
-                (-sidewaysDistance - forwardDistance) * TICKS_PER_INCH
-            );
+                BACK_LEFT_MOTOR.getCurrentPosition() + (int) (
+                        (-sidewaysDistance - forwardDistance) * TICKS_PER_INCH
+                );
         int backRightTickPosition =
-            BACK_RIGHT_MOTOR.getCurrentPosition() - (int) (
-                (sidewaysDistance + forwardDistance) * TICKS_PER_INCH
-            );
+                BACK_RIGHT_MOTOR.getCurrentPosition() - (int) (
+                        (sidewaysDistance + forwardDistance) * TICKS_PER_INCH
+                );
 
         FRONT_LEFT_MOTOR.setTargetPosition(frontLeftTickPosition);
         FRONT_RIGHT_MOTOR.setTargetPosition(frontRightTickPosition);
@@ -406,8 +412,8 @@ public class MecanumWheels extends Wheels {
         // The diameter of the circle that the wheels make when rotating 360
         // degrees.
         double diameter = Math.sqrt(
-            Math.pow(LATERAL_DISTANCE, 2)
-            + Math.pow(LONGITUDINAL_DISTANCE, 2)
+                Math.pow(LATERAL_DISTANCE, 2)
+                        + Math.pow(LONGITUDINAL_DISTANCE, 2)
         );
 
         double circumference = diameter * Math.PI;
@@ -418,33 +424,33 @@ public class MecanumWheels extends Wheels {
 
         // Left wheels
         FRONT_LEFT_MOTOR.setTargetPosition(
-            FRONT_LEFT_MOTOR.getCurrentPosition() - ticks
+                FRONT_LEFT_MOTOR.getCurrentPosition() - ticks
         );
 
         FRONT_LEFT_MOTOR.setPower(-MAX_MOTOR_POWER);
-        
+
         BACK_LEFT_MOTOR.setTargetPosition(
-            BACK_LEFT_MOTOR.getCurrentPosition() - ticks
+                BACK_LEFT_MOTOR.getCurrentPosition() - ticks
         );
-        
+
         BACK_LEFT_MOTOR.setPower(-MAX_MOTOR_POWER);
 
         // Right wheels
         FRONT_RIGHT_MOTOR.setTargetPosition(
-            FRONT_RIGHT_MOTOR.getCurrentPosition() + ticks
+                FRONT_RIGHT_MOTOR.getCurrentPosition() + ticks
         );
-        
+
         FRONT_RIGHT_MOTOR.setPower(MAX_MOTOR_POWER);
-        
+
         BACK_RIGHT_MOTOR.setTargetPosition(
-            BACK_RIGHT_MOTOR.getCurrentPosition() + ticks
+                BACK_RIGHT_MOTOR.getCurrentPosition() + ticks
         );
-        
+
         BACK_RIGHT_MOTOR.setPower(MAX_MOTOR_POWER);
 
         for (DcMotor motor : MOTORS) {
             motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            
+
         }
 
     }
