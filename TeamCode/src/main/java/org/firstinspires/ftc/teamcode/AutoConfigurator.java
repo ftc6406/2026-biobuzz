@@ -211,6 +211,12 @@ public class AutoConfigurator extends OpMode {
 
     @Override
     public void init() {
+        telemetry.addLine("Orange button for near red");
+        telemetry.addLine("Red button button for far red");
+        telemetry.addLine("Green button for near blue");
+        telemetry.addLine("Blue button for far blue");
+        telemetry.update();
+
         readConfigFile();
     }
 
