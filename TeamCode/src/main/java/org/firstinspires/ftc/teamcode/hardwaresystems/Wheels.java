@@ -212,13 +212,13 @@ public abstract class Wheels {
         MOTORS = builder.motors;
 
         for (DcMotor motor : MOTORS) {
-            // Brake when drive power is zero.
+            // Allow wheels to roll freely.
             motor.setPower(0);
-            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
             // Reset position to 0.
             motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-            motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         }
 
         LATERAL_DISTANCE = builder.lateralWheelDistance;

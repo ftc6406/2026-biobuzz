@@ -129,13 +129,12 @@ public class DriverMode extends CustomLinearOp {
                 samples++
         ) {
             // Sample the raw inputs using the same axes used in runLoop.
-            // Use the same conventions as runLoop: negate right stick Y for
-            // forward,
-            // and use the difference of triggers for strafe. Do not apply
+            // Use the original driving directions: right stick Y, left minus
+            // right trigger, and negated left stick X. Do not apply
             // deadband here; we want the true rest position.
-            verticalSum += -gamepad1.right_stick_y;
-            horizontalSum += gamepad1.right_trigger - gamepad1.left_trigger;
-            pivotSum += gamepad1.left_stick_x;
+            verticalSum += gamepad1.right_stick_y;
+            horizontalSum += gamepad1.left_trigger - gamepad1.right_trigger;
+            pivotSum += -gamepad1.left_stick_x;
             sleep(10);
         }
 
@@ -177,20 +176,23 @@ public class DriverMode extends CustomLinearOp {
      * values.
      */
     private ControlInput processInput() {
-        // Strafing (horizontal) comes from the triggers: right trigger (ZR)
-        // minus left trigger (ZL). Subtract horizontalOffset measured during
-        // init. Positive values strafe right, negative values strafe left.
-        double rawHorizontal = gamepad1.right_trigger - gamepad1.left_trigger;
-        double correctedHorizontal = rawHorizontal - horizontalOffset;
+        // Strafing (horizontal) comes from the triggers: left trigger (ZL)
+        // minus right trigger (ZR). Subtract horizontalOffset measured during
+        // init. Positive values strafe left, negative values strafe right.
+        double rawHorizontal = gamepad1.left_trigger - gamepad1.right_trigger;
+        double correctedHorizontal = (
+                gamepad1.left_trigger
+                        - gamepad1.right_trigger
+        ) - horizontalOffset;
 
-        double rawVertical = -gamepad1.right_stick_y;
-        double correctedVertical = rawVertical - verticalOffset;
+        double rawVertical = gamepad1.right_stick_y;
+        double correctedVertical = gamepad1.right_stick_y - verticalOffset;
 
         // Turning (pivot) comes from the left stick X-axis.
         // Subtract pivotOffset measured during init.
         // Positive values produce clockwise rotation.
-        double rawPivot = gamepad1.left_stick_x;
-        double correctedPivot = rawPivot - pivotOffset;
+        double rawPivot = -gamepad1.left_stick_x;
+        double correctedPivot = -gamepad1.left_stick_x - pivotOffset;
 
         // Apply deadband to each input to eliminate small stick drift and
         // unintended motion.

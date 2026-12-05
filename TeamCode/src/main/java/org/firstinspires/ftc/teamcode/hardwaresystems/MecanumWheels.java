@@ -288,7 +288,9 @@ public class MecanumWheels extends Wheels {
     @Override
     public void drive(double xPower, double yPower, double thetaPower) {
         for (DcMotor motor : MOTORS) {
-            motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            if (motor.getMode() != DcMotor.RunMode.RUN_WITHOUT_ENCODER) {
+                motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            }
         }
 
         /*
