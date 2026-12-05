@@ -17,8 +17,8 @@ public class Auto extends CustomLinearOp {
         super.runOpMode();
 
 
-        WHEELS.drive(0, 1, 0);
-        sleep(2000);
+        WHEELS.drive(0, -1, 0);
+        sleep(700);
 
         WHEELS.drive(0, 0, 0);
         // Drives forward 100.
