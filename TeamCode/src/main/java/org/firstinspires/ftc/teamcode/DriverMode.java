@@ -176,14 +176,11 @@ public class DriverMode extends CustomLinearOp {
      * values.
      */
     private ControlInput processInput() {
-        // Strafing (horizontal) comes from the triggers: left trigger (ZL)
-        // minus right trigger (ZR). Subtract horizontalOffset measured during
+        // Strafing (horizontal) comes from the triggers: right trigger (ZR)
+        // minus left trigger (ZL). Subtract horizontalOffset measured during
         // init. Positive values strafe left, negative values strafe right.
-        double rawHorizontal = gamepad1.left_trigger - gamepad1.right_trigger;
-        double correctedHorizontal = (
-                gamepad1.left_trigger
-                        - gamepad1.right_trigger
-        ) - horizontalOffset;
+        double rawHorizontal = gamepad1.right_trigger - gamepad1.left_trigger;
+        double correctedHorizontal = rawHorizontal - horizontalOffset;
 
         double rawVertical = gamepad1.right_stick_y;
         double correctedVertical = gamepad1.right_stick_y - verticalOffset;
@@ -192,7 +189,7 @@ public class DriverMode extends CustomLinearOp {
         // Subtract pivotOffset measured during init.
         // Positive values produce clockwise rotation.
         double rawPivot = -gamepad1.left_stick_x;
-        double correctedPivot = -gamepad1.left_stick_x - pivotOffset;
+        double correctedPivot = rawPivot - pivotOffset;
 
         // Apply deadband to each input to eliminate small stick drift and
         // unintended motion.
@@ -345,11 +342,11 @@ public class DriverMode extends CustomLinearOp {
 
         if (gamepad2.dpad_up) {
             intakeMotor.setPower(1);
-            intakeMotor2.setPower(1);
+            intakeMotor2.setPower(-1);
 
         } else if (gamepad2.dpad_down) {
             intakeMotor.setPower(-1);
-            intakeMotor2.setPower(-1);
+            intakeMotor2.setPower(1);
 
         } else {
             intakeMotor.setPower(0);

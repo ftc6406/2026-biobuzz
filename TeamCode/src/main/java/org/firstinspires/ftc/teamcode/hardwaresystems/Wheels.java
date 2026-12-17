@@ -214,7 +214,7 @@ public abstract class Wheels {
         for (DcMotor motor : MOTORS) {
             // Allow wheels to roll freely.
             motor.setPower(0);
-            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
             // Reset position to 0.
             motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);

@@ -250,7 +250,7 @@ public class MecanumWheels extends Wheels {
          */
         FRONT_LEFT_MOTOR.setDirection(DcMotorSimple.Direction.REVERSE);
         FRONT_RIGHT_MOTOR.setDirection(DcMotorSimple.Direction.FORWARD);
-        BACK_LEFT_MOTOR.setDirection(DcMotorSimple.Direction.REVERSE);
+        BACK_LEFT_MOTOR.setDirection(DcMotorSimple.Direction.FORWARD);
         BACK_RIGHT_MOTOR.setDirection(DcMotorSimple.Direction.FORWARD);
     }
 
