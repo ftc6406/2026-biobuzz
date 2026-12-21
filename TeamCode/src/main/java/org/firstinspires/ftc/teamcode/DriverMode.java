@@ -109,7 +109,7 @@ public class DriverMode extends CustomLinearOp {
      * the raw inputs each loop to cancel out any joystick drift.
      */
     private void calibrateOffsets() {
-        telemetry.addLine("Calibrating controls... release sticks/triggers.");
+        telemetry.addLine("Calibrating controls ... release sticks/triggers.");
         telemetry.update();
         long sampleEnd = System.currentTimeMillis() + 500; // sample for 0.5 s
         double verticalSum = 0.0;
@@ -123,10 +123,10 @@ public class DriverMode extends CustomLinearOp {
             samples++
         ) {
             // Sample the raw inputs using the same axes used in runLoop.
-            // Use the same conventions as runLoop: negate right stick Y for
-            // forward,
-            // and use the difference of triggers for strafe. Do not apply
-            // deadband here; we want the true rest position.
+            // Use the same conventions as runLoop:
+            // negate right stick Y for forward
+            // and use the difference of triggers for strafe.
+            // Do not apply deadband here; we want the true rest position.
             verticalSum += -gamepad1.right_stick_y;
             horizontalSum += gamepad1.right_trigger - gamepad1.left_trigger;
             pivotSum += gamepad1.left_stick_x;
@@ -162,14 +162,12 @@ public class DriverMode extends CustomLinearOp {
      * values.
      */
     private ControlInput processInput() {
-        // Strafing (horizontal) comes from the triggers: right trigger (ZR)
-        // minus left trigger (ZL). Subtract horizontalOffset measured during
-        // init. Positive values strafe right, negative values strafe left.
+        // Strafing (horizontal) comes from the triggers:
+        // right trigger (ZR) minus left trigger (ZL).
+        // Subtract horizontalOffset measured during init.
+        // Positive values strafe right, negative values strafe left.
         double rawHorizontal = gamepad1.right_trigger - gamepad1.left_trigger;
-        double correctedHorizontal = (
-                                         gamepad1.right_trigger
-                                         - gamepad1.left_trigger
-                                     ) - horizontalOffset;
+        double correctedHorizontal = rawHorizontal - horizontalOffset;
 
         double rawVertical = -gamepad1.right_stick_y;
         double correctedVertical = -gamepad1.right_stick_y - verticalOffset;
@@ -194,11 +192,10 @@ public class DriverMode extends CustomLinearOp {
         vertical = clamp(vertical, -1.0, 1.0);
         pivot = clamp(vertical, -1.0, 1.0);
 
-        /*
-         * Telemetry: report the raw and processed inputs as well as the
-         * computed motor powers. This aids in
-         * diagnosing drift or inversion issues when testing on the field.
-         */
+        // Telemetry: report the raw and processed inputs
+        // as well as the computed motor powers.
+        // This aids in diagnosing drift or inversion issues
+        // when testing on the field.
         telemetry.addData(
             "Horizontal/corrected/rcorrected/aw",
             "%5.2f/%5.2f/%5.2f",
@@ -263,23 +260,21 @@ public class DriverMode extends CustomLinearOp {
         /* Gamepad 1 (Wheel and Webcam Controls) */
 
         /* Wheel Controls */
-        /*
-         * Drive robot based on joystick input from gamepad1.
-         * Right stick moves the robot forwards and backwards, left stick
-         * turns it.
-         * The triggers control strafing.
-         */
+        // Drive robot based on joystick input from gamepad1.
+        // Right stick moves the robot forwards and backwards, left stick
+        // turns it.
+        // The triggers control strafing.
         ControlInput result = processInput();
 
-        /*
-         * If all inputs are within the deadband, stop all four drive motors.
-         * This prevents the robot from creeping when the sticks return to
-         * center. By writing zero to each motor directly, we avoid any
-         * lingering motion from previous commands.
-         */
-        if (result.vertical == 0.0
+        // If all inputs are within the deadband, stop all four drive motors.
+        // This prevents the robot from creeping when the sticks return to
+        // center. By writing zero to each motor directly, we avoid any
+        // lingering motion from previous commands.
+        if (
+            result.vertical == 0.0
             && result.horizontal == 0.0
-            && result.pivot == 0.0) {
+            && result.pivot == 0.0
+        ) {
             if (WHEELS != null) {
                 WHEELS.drive(0);
 

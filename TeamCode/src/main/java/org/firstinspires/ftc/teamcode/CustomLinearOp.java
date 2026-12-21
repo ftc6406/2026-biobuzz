@@ -140,12 +140,10 @@ public class CustomLinearOp extends LinearOpMode {
      * exists. If none of the names are present, an
      * {@link IllegalArgumentException} is thrown.
      *
-     * @deprecated
-     * The motor names should be known. Do not query for the motor.
-     *
      * @param candidates One or more hardware device names to try.
      * @return The {@link DcMotor} associated with the first name found.
      * @throws IllegalArgumentException if no candidate names match a motor.
+     * @deprecated The motor names should be known. Do not query for the motor.
      */
     @Deprecated
     private DcMotor pickMotor(String... candidates) {
@@ -201,59 +199,44 @@ public class CustomLinearOp extends LinearOpMode {
             return;
         }
 
-        /*
-         * Instantiate the wheel system. For a mecanum drive robot we use the
-         * MecanumWheels implementation. The expected hardware names for the
-         * four wheel motors are "frontLeftWheel", "frontRightWheel",
-         * "backLeftWheel", and "backRightWheel". Adjust these names to
-         * match your robot configuration. The wheel distances and ticks per
-         * inch are approximate; tune them for your specific robot.
-         */
+        // Instantiate the wheel system.
+        // For a mecanum drive robot we use the `MecanumWheels` implementation.
+        // The expected hardware names for the four wheel motors
+        // are "frontLeftWheel", "frontRightWheel", "backLeftWheel", and
+        // "backRightWheel".
+        // The wheel distances and ticks per inch are approximate;
+        // tune them for your specific robot.
         try {
-            /*
-             * Acquire each of the four drive motors. To be tolerant of
-             * different naming conventions in the Robot Controller config,
-             * we attempt to fetch several candidate names for each motor.
-             * Update the candidate lists if your team uses different
-             * names (for example, "frontLeft", "lf", "leftFront", etc.).
-             */
-            DcMotor frontLeftMotor = pickMotor(
-                "frontLeftWheel",
-                "frontLeftMotor",
-                "frontLeft",
-                "lf",
-                "leftFront"
+            // Acquire each of the four drive motors. To be tolerant of
+            // different naming conventions in the Robot Controller config,
+            // we attempt to fetch several candidate names for each motor.
+            // Update the candidate lists if your team uses different
+            // names (for example, "frontLeft", "lf", "leftFront", etc.).
+            DcMotor frontLeftMotor = hardwareMap.get(
+                DcMotor.class,
+                "frontLeftWheel"
             );
-            DcMotor frontRightMotor = pickMotor(
-                "frontRightWheel",
-                "frontRightMotor",
-                "frontRight",
-                "rf",
-                "rightFront"
+            DcMotor frontRightMotor = hardwareMap.get(
+                DcMotor.class,
+                "frontRightWheel"
             );
-            DcMotor backLeftMotor = pickMotor(
-                "backLeftWheel",
-                "backLeftMotor",
-                "backLeft",
-                "lb",
-                "leftBack"
+            DcMotor backLeftMotor = hardwareMap.get(
+                DcMotor.class,
+                "backLeftWheel"
             );
-            DcMotor backRightMotor = pickMotor(
-                "backRightWheel",
-                "backRightMotor",
-                "backRight",
-                "rb",
-                "rightBack"
+            DcMotor backRightMotor = hardwareMap.get(
+                DcMotor.class,
+                "backRightWheel"
             );
 
             // Approximate measurements from the CAD model (in inches).
-            // The wheel circumference is 4 inches in diameter multiplied by π.
+            // TODO: Replace `4.0` with the actual wheel's diameter.
             double wheelCircumference = 4.0 * Math.PI;
+            // TODO: Replace `1.0` with the actual gear ratio.
             double gearRatio = 1.0;
             // TODO: Change the motor type as necessary.
             double ticksPerInch = frontLeftMotor.getMotorType().getTicksPerRev()
                                   * gearRatio / wheelCircumference;
-
 
             // TODO: Replace with the necessary constructor.
             WHEELS = new MecanumWheels.Builder()
@@ -272,13 +255,14 @@ public class CustomLinearOp extends LinearOpMode {
 
         } catch (Exception e) {
             /*
-             * If any motor could not be found, report the error. This keeps
-             * the telemetry output informative and
-             * avoids a null pointer exception later on. Leave WHEELS as null
-             *  to signal an initialization failure.
+             * If any motor could not be found, report the error.
+             * This keeps the telemetry output informative and
+             * avoids a null pointer exception later on.
+             * Leave WHEELS as null to signal an initialization failure.
              */
-            telemetry.addLine("ERROR: Failed to initialize wheels: \n"
-                              + e.getMessage());
+            telemetry.addLine(
+                "ERROR: Failed to initialize wheels: \n" + e.getMessage()
+            );
         }
 
         /*
@@ -342,7 +326,7 @@ public class CustomLinearOp extends LinearOpMode {
      */
     protected void applyAllianceToWebcam() {
         if (WEBCAM == null) {
-            // No camera configured
+            // No camera configured.
             return;
         }
 
@@ -352,8 +336,8 @@ public class CustomLinearOp extends LinearOpMode {
                 AUTO_CONFIG.getAllianceColor()
                 == AutoConfigurator.AllianceColor.RED
             )
-            ? Webcam.Color.RED :
-            Webcam.Color.BLUE;
+            ? Webcam.Color.RED
+            : Webcam.Color.BLUE;
         WEBCAM.setTargetColor(color);
     }
 
@@ -371,14 +355,16 @@ public class CustomLinearOp extends LinearOpMode {
      *                            with existing call sites.
      */
     public void initWebcam(int cameraMonitorViewId) {
-        // Lenovo webcams typically support 640×480 resolution. Use this as a
-        // sensible default. If your camera can benefit from higher
-        // resolution, adjust the numbers here.
+        // Lenovo webcams typically support 640×480 resolution.
+        // Use this as a sensible default.
+        // If your camera can benefit from higher resolution,
+        // adjust the numbers here.
         int[] resolution = {640, 480};
 
-        // Adjust the camera pose offsets in inches. Positive x is to the
-        // right, positive y is forward, and positive z is up. Tweak
-        // these values based on the physical mounting of your webcam.
+        // Adjust the camera pose offsets in inches.
+        // Positive x is to the right, positive y is forward,
+        // and positive z is up.
+        // Tweak these values based on the physical mounting of your webcam.
         double[] poseAdjust = new double[]{
             0.0, // x offset (inches)
             0.0, // y offset (forward/back)
@@ -386,9 +372,10 @@ public class CustomLinearOp extends LinearOpMode {
         };
 
         // Initialize the webcam without specifying a viewport container.
-        // The fourth parameter (view ID) is intentionally omitted to
-        // prevent the OpenCvCameraException related to a non‑empty
-        // container. VisionPortal manages its own view.
+        // The fourth parameter (view ID) is intentionally omitted
+        // to prevent the OpenCvCameraException related to a non‑empty
+        // container.
+        // VisionPortal manages its own view.
         WEBCAM = new Webcam(
             hardwareMap.get(WebcamName.class, "Webcam"),
             resolution,
