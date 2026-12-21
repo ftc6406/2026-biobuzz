@@ -12,7 +12,7 @@ public class Auto extends CustomLinearOp {
     public void runOpMode() {
         super.runOpMode();
 
-        // Drives forward 100.
+        // Drives forward 100 inches.
         Pose2d startPose = new Pose2d(0.0, 0.0, 0.0);
         MECANUM_DRIVE.actionBuilder(startPose)
                      .lineToY(100)
