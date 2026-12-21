@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 
 @TeleOp(name = "DriverMode")
 public class DriverMode extends CustomLinearOp {
@@ -309,7 +310,7 @@ public class DriverMode extends CustomLinearOp {
          * lingering motion from previous commands.
          */
         telemetry.addLine(
-  "Vert: " + result.vertical
+            "Vert: " + result.vertical
             + ", Horizontal: "
             + result.horizontal
             + ", pivot: " + result.pivot
@@ -319,7 +320,19 @@ public class DriverMode extends CustomLinearOp {
 
         telemetry.update();
 
-        launcherMotor.setPower(gamepad2.right_trigger);
+        launcherMotor.setPower(gamepad2.left_trigger - gamepad2.right_trigger);
+
+        if (gamepad2.dpad_up) {
+            intakeMotor.setPower(1);
+
+        } else if (gamepad2.dpad_down) {
+            intakeMotor.setPower(-1);
+
+        } else {
+            intakeMotor.setPower(0);
+
+        }
+
 
         if (result.vertical == 0.0
             && result.horizontal == 0.0
@@ -333,7 +346,7 @@ public class DriverMode extends CustomLinearOp {
                 MECANUM_DRIVE.setDrivePowers(
                     new PoseVelocity2d(new Vector2d(0, 0), 0)
                 );
-                
+
             }
 
         } else {
@@ -353,6 +366,7 @@ public class DriverMode extends CustomLinearOp {
                 );
 
                 MECANUM_DRIVE.setDrivePowers(velocity);
+
 
             }
         }

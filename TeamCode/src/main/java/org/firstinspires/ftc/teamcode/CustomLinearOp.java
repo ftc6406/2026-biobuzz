@@ -77,6 +77,8 @@ public class CustomLinearOp extends LinearOpMode {
 
     protected DcMotor launcherMotor;
 
+    protected DcMotor intakeMotor;
+
     /**
      * Store the data required to run {@link Auto}.
      */
@@ -427,6 +429,8 @@ public class CustomLinearOp extends LinearOpMode {
         initClaw();
 
         launcherMotor = hardwareMap.get(DcMotor.class, "launcherMotor");
+
+        intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
 
         /*
          * Get camera ID to stream.

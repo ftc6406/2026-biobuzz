@@ -193,6 +193,8 @@ public class AutoConfigurator extends OpMode {
             return;
         }
 
+        telemetry.addLine(positionString);
+
         // Write the string to the file.
         try (FileWriter writer = new FileWriter(CONFIG_FILE, false)) {
             writer.write(positionString);
@@ -202,10 +204,19 @@ public class AutoConfigurator extends OpMode {
                               + CONFIG_FILE);
             telemetry.addLine(e.toString());
         }
+
+        telemetry.update();
+
     }
 
     @Override
     public void init() {
+        telemetry.addLine("Orange button for near red");
+        telemetry.addLine("Red button button for far red");
+        telemetry.addLine("Green button for near blue");
+        telemetry.addLine("Blue button for far blue");
+        telemetry.update();
+
         readConfigFile();
     }
 
