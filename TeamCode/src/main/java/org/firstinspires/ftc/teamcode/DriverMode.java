@@ -279,7 +279,7 @@ public class DriverMode extends CustomLinearOp {
         try {
             while (opModeIsActive()) {
                 startRuntimeLoop();
-                idle();
+//                idle();
             }
         } finally {
             WHEELS.drive(0);

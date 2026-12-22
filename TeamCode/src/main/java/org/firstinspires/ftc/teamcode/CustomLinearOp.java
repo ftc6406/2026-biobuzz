@@ -455,9 +455,9 @@ public class CustomLinearOp extends LinearOpMode {
         telemetry.addData("cameraMonitorViewId", cameraMonitorViewId);
         telemetry.update();
 
-        launcherMotor.setPower(0);
-        intakeMotor.setPower(0);
-        intakeMotor2.setPower(0);
+//        launcherMotor.setPower(0);
+//        intakeMotor.setPower(0);
+//        intakeMotor2.setPower(0);
         launcherMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
