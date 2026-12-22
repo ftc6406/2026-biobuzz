@@ -61,6 +61,12 @@ public class WebcamAprilTagTest extends LinearOpMode {
 
         VisionPortal portal = webcam.getVisionPortal();
         telemetry.addData("Camera", portal.getCameraState());
+        telemetry.addData("Camera FPS", portal.getFps());
+
+        telemetry.addData(
+                "AprilTag Enabled",
+                portal.getProcessorEnabled(webcam.getAprilTag())
+        );
         telemetry.addData("Alliance filter", redAlliance ? "RED" : "BLUE");
         telemetry.addLine("A = blue; B = red (test only)");
 

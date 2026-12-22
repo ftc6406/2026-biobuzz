@@ -190,8 +190,11 @@ public class Webcam {
         APRIL_TAG_PROCESSOR = new AprilTagProcessor.Builder()
                 .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
                 .setTagLibrary(tagLibrary.build())
-                .setOutputUnits(DistanceUnit.INCH,
-                        org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.DEGREES)
+                .setDrawTagOutline(true)
+                .setOutputUnits(
+                        DistanceUnit.INCH,
+                        org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.DEGREES
+                )
                 .build();
 
         // Create a predominant color processor with a center ROI and a set
@@ -215,8 +218,11 @@ public class Webcam {
                 .addProcessor(COLOR_PROCESSOR)
                 .addProcessor(APRIL_TAG_PROCESSOR)
                 .setCamera(webcamName)
-                .setCameraResolution(new Size(resolution[0], resolution[1]))
-                .setAutoStopLiveView(true);
+                .setCameraResolution(
+                        new Size(resolution[0], resolution[1])
+                )
+                .enableLiveView(true)
+                .setAutoStopLiveView(false);
 
         // Create the VisionPortal instance.
         VISION_PORTAL = builder.build();
