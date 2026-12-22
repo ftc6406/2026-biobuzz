@@ -124,18 +124,17 @@ public class DriverMode extends CustomLinearOp {
         int samples;
 
         for (
-            samples = 0;
-            !isStopRequested() && System.currentTimeMillis() < sampleEnd;
-            samples++
+                samples = 0;
+                !isStarted() && !isStopRequested() && System.currentTimeMillis() < sampleEnd;
+                samples++
         ) {
             // Sample the raw inputs using the same axes used in runLoop.
-            // Use the same conventions as runLoop: negate right stick Y for
-            // forward,
-            // and use the difference of triggers for strafe. Do not apply
+            // Use the original driving directions: right stick Y, left minus
+            // right trigger, and negated left stick X. Do not apply
             // deadband here; we want the true rest position.
-            verticalSum += -gamepad1.right_stick_y;
-            horizontalSum += gamepad1.right_trigger - gamepad1.left_trigger;
-            pivotSum += gamepad1.left_stick_x;
+            verticalSum += gamepad1.right_stick_y;
+            horizontalSum += gamepad1.left_trigger - gamepad1.right_trigger;
+            pivotSum += -gamepad1.left_stick_x;
             sleep(10);
         }
 
@@ -145,11 +144,16 @@ public class DriverMode extends CustomLinearOp {
             pivotOffset = pivotSum / samples;
         }
 
+        // Ignore large offsets caused by controls held during INIT.
+        if (Math.abs(verticalOffset) > JOY_STICK_DEADBAND) verticalOffset = 0;
+        if (Math.abs(horizontalOffset) > JOY_STICK_DEADBAND) horizontalOffset = 0;
+        if (Math.abs(pivotOffset) > JOY_STICK_DEADBAND) pivotOffset = 0;
+
         telemetry.addData(
-            "Control offsets", "V=%.2f H=%.2f P=%.2f",
-            verticalOffset,
-            horizontalOffset,
-            pivotOffset
+                "Control offsets", "V=%.2f H=%.2f P=%.2f",
+                verticalOffset,
+                horizontalOffset,
+                pivotOffset
         );
 
         telemetry.update();
@@ -172,14 +176,11 @@ public class DriverMode extends CustomLinearOp {
      * values.
      */
     private ControlInput processInput() {
-        // Strafing (horizontal) comes from the triggers: left trigger (ZL)
-        // minus right trigger (ZR). Subtract horizontalOffset measured during
+        // Strafing (horizontal) comes from the triggers: right trigger (ZR)
+        // minus left trigger (ZL). Subtract horizontalOffset measured during
         // init. Positive values strafe left, negative values strafe right.
-        double rawHorizontal = gamepad1.left_trigger - gamepad1.right_trigger;
-        double correctedHorizontal = (
-                                         gamepad1.left_trigger
-                                         - gamepad1.right_trigger
-                                     ) - horizontalOffset;
+        double rawHorizontal = gamepad1.right_trigger - gamepad1.left_trigger;
+        double correctedHorizontal = rawHorizontal - horizontalOffset;
 
         double rawVertical = gamepad1.right_stick_y;
         double correctedVertical = gamepad1.right_stick_y - verticalOffset;
@@ -188,21 +189,21 @@ public class DriverMode extends CustomLinearOp {
         // Subtract pivotOffset measured during init.
         // Positive values produce clockwise rotation.
         double rawPivot = -gamepad1.left_stick_x;
-        double correctedPivot = -gamepad1.left_stick_x - pivotOffset;
+        double correctedPivot = rawPivot - pivotOffset;
 
         // Apply deadband to each input to eliminate small stick drift and
         // unintended motion.
         // Scale the inputs by the driving sensitivity.
         double horizontal = (
-            applyDeadband(correctedHorizontal) * DRIVING_SENSITIVITY
+                applyDeadband(correctedHorizontal) * DRIVING_SENSITIVITY
         );
 
         double vertical = (
-            applyDeadband(correctedVertical) * DRIVING_SENSITIVITY
+                applyDeadband(correctedVertical) * DRIVING_SENSITIVITY
         );
 
         double pivot = (
-            applyDeadband(correctedPivot) * DRIVING_SENSITIVITY
+                applyDeadband(correctedPivot) * DRIVING_SENSITIVITY
         );
 
         // It is unlikely to cause issues, but for safety, clamp each value.
@@ -216,27 +217,27 @@ public class DriverMode extends CustomLinearOp {
          * diagnosing drift or inversion issues when testing on the field.
          */
         telemetry.addData(
-            "Horizontal/corrected/rcorrected/aw",
-            "%5.2f/%5.2f/%5.2f",
-            horizontal,
-            correctedHorizontal,
-            rawHorizontal
+                "Horizontal/corrected/raw",
+                "%5.2f/%5.2f/%5.2f",
+                horizontal,
+                correctedHorizontal,
+                rawHorizontal
         );
 
         telemetry.addData(
-            "Vertical/corrected/raw",
-            "%5.2f/%5.2f/%5.2f",
-            vertical,
-            correctedVertical,
-            rawVertical
+                "Vertical/corrected/raw",
+                "%5.2f/%5.2f/%5.2f",
+                vertical,
+                correctedVertical,
+                rawVertical
         );
 
         telemetry.addData(
-            "Pivot/corrected/raw",
-            "%5.2f/%5.2f/%5.2f",
-            pivot,
-            correctedPivot,
-            rawPivot
+                "Pivot/corrected/raw",
+                "%5.2f/%5.2f/%5.2f",
+                pivot,
+                correctedPivot,
+                rawPivot
         );
 
         return new ControlInput(horizontal, vertical, pivot);
@@ -274,17 +275,16 @@ public class DriverMode extends CustomLinearOp {
         telemetry.addLine("Sanity check");
         telemetry.update();
 
-        while (opModeIsActive()) {
-            try {
-//                telemetry.addLine("Sanity check for Opmode activity");
-                telemetry.update();
+        waitForStart();
+        try {
+            while (opModeIsActive()) {
                 startRuntimeLoop();
-
-            } catch (Exception exception) {
-                telemetry.addLine("\nWARNING AN ERROR OCCURRED!!!");
-                telemetry.addLine(exception.getMessage());
-
+//                idle();
             }
+        } finally {
+            WHEELS.drive(0);
+            launcherMotor.setPower(0);
+            intakeMotor.setPower(0);
         }
     }
 
@@ -310,33 +310,54 @@ public class DriverMode extends CustomLinearOp {
          * lingering motion from previous commands.
          */
         telemetry.addLine(
-            "Vert: " + result.vertical
-            + ", Horizontal: "
-            + result.horizontal
-            + ", pivot: " + result.pivot
+                "Vert: " + result.vertical
+                        + ", Horizontal: "
+                        + result.horizontal
+                        + ", pivot: " + result.pivot
         );
 
-        telemetry.addLine(WHEELS.toString());
+//        telemetry.addLine(WHEELS.toString());
 
         telemetry.update();
 
-        launcherMotor.setPower(gamepad2.left_trigger - gamepad2.right_trigger);
+        double launcherPower = gamepad2.left_trigger - gamepad2.right_trigger;
+
+        // Launcher controls
+//        if (gamepad2.left_trigger > 0
+//                && gamepad2.right_trigger == 0) {
+//            launcherMotor.setPower(1.0);
+//        } else if (gamepad2.right_trigger > 0
+//                && gamepad2.left_trigger == 0) {
+//            launcherMotor.setPower(-1.0);
+//        } else {
+//            launcherMotor.setPower(0);
+//        }
+
+        launcherMotor.setPower(launcherPower);
+
+        telemetry.addData("Launcher Power", launcherPower);
+        telemetry.addData("Launcher Encoder",
+                launcherMotor.getCurrentPosition());
+        telemetry.update();
 
         if (gamepad2.dpad_up) {
             intakeMotor.setPower(1);
+            intakeMotor2.setPower(-1);
 
         } else if (gamepad2.dpad_down) {
             intakeMotor.setPower(-1);
+            intakeMotor2.setPower(1);
 
         } else {
             intakeMotor.setPower(0);
+            intakeMotor2.setPower(0);
 
         }
 
 
         if (result.vertical == 0.0
-            && result.horizontal == 0.0
-            && result.pivot == 0.0
+                && result.horizontal == 0.0
+                && result.pivot == 0.0
         ) {
             if (WHEELS != null) {
                 WHEELS.drive(0);
@@ -344,7 +365,7 @@ public class DriverMode extends CustomLinearOp {
             } else if (MECANUM_DRIVE != null) {
                 // For RoadRunner fallback, send zero drive powers.
                 MECANUM_DRIVE.setDrivePowers(
-                    new PoseVelocity2d(new Vector2d(0, 0), 0)
+                        new PoseVelocity2d(new Vector2d(0, 0), 0)
                 );
 
             }
@@ -361,8 +382,8 @@ public class DriverMode extends CustomLinearOp {
                  * controls strafe; pivot controls rotation.
                  */
                 PoseVelocity2d velocity = new PoseVelocity2d(
-                    new Vector2d(result.horizontal, result.vertical),
-                    result.pivot
+                        new Vector2d(result.horizontal, result.vertical),
+                        result.pivot
                 );
 
                 MECANUM_DRIVE.setDrivePowers(velocity);
