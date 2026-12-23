@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.acmerobotics.roadrunner.Pose2d;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 @Autonomous(name = "Auto")
 public class Auto extends CustomLinearOp {
+    final static private AutoConfigurator.AutoConfig CONFIG =
+            AutoConfigurator.parseConfigFile();
+
     /**
      * Automatically runs after pressing the "Init" button on the Control Hub
      */
@@ -12,12 +14,25 @@ public class Auto extends CustomLinearOp {
     public void runOpMode() {
         super.runOpMode();
 
-        // Drives forward 100.
-        Pose2d startPose = new Pose2d(0.0, 0.0, 0.0);
-        MECANUM_DRIVE.actionBuilder(startPose)
-                     .lineToY(100)
-                     .build();
+        waitForStart();
+        if (!opModeIsActive()) {
+            return;
+        }
 
-        telemetry.update();
+        try {
+            WHEELS.drive(0, -1, 0);
+            sleep(700);
+        } finally {
+            WHEELS.drive(0, 0, 0);
+            launcherMotor.setPower(0);
+            intakeMotor.setPower(0);
+            intakeMotor2.setPower(0);
+        }
+
+        // Drives forward 100 inches.
+        //        Pose2d startPose = new Pose2d(0.0, 0.0, 0.0);
+        //        MECANUM_DRIVE.actionBuilder(startPose)
+        //                     .lineToY(100)
+        //                     .build();
     }
 }
