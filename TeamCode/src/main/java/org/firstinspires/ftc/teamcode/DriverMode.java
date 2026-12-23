@@ -1,10 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 
 @TeleOp(name = "DriverMode")
 public class DriverMode extends CustomLinearOp {
@@ -176,10 +174,7 @@ public class DriverMode extends CustomLinearOp {
         // minus right trigger (ZR). Subtract horizontalOffset measured during
         // init. Positive values strafe left, negative values strafe right.
         double rawHorizontal = gamepad1.left_trigger - gamepad1.right_trigger;
-        double correctedHorizontal = (
-                                         gamepad1.left_trigger
-                                         - gamepad1.right_trigger
-                                     ) - horizontalOffset;
+        double correctedHorizontal = rawHorizontal - horizontalOffset;
 
         double rawVertical = gamepad1.right_stick_y;
         double correctedVertical = gamepad1.right_stick_y - verticalOffset;
@@ -193,17 +188,11 @@ public class DriverMode extends CustomLinearOp {
         // Apply deadband to each input to eliminate small stick drift and
         // unintended motion.
         // Scale the inputs by the driving sensitivity.
-        double horizontal = (
-            applyDeadband(correctedHorizontal) * DRIVING_SENSITIVITY
-        );
-
-        double vertical = (
-            applyDeadband(correctedVertical) * DRIVING_SENSITIVITY
-        );
-
-        double pivot = (
-            applyDeadband(correctedPivot) * DRIVING_SENSITIVITY
-        );
+        double horizontal = applyDeadband(correctedHorizontal)
+                            * DRIVING_SENSITIVITY;
+        double vertical = applyDeadband(correctedVertical)
+                          * DRIVING_SENSITIVITY;
+        double pivot = applyDeadband(correctedPivot) * DRIVING_SENSITIVITY;
 
         // It is unlikely to cause issues, but for safety, clamp each value.
         horizontal = clamp(horizontal, -1.0, 1.0);
@@ -248,7 +237,8 @@ public class DriverMode extends CustomLinearOp {
         super.runOpMode();
 
 //        if (cameraStreamEnabled) {
-//            FtcDashboard.getInstance().startCameraStream(WEBCAM.getVisionPortal(), 0);
+//            FtcDashboard.getInstance().startCameraStream(WEBCAM
+//            .getVisionPortal(), 0);
 //
 //        }
 //
@@ -258,7 +248,8 @@ public class DriverMode extends CustomLinearOp {
 //            cameraStreamEnabled = !cameraStreamEnabled;
 //
 //            if (cameraStreamEnabled) {
-//                FtcDashboard.getInstance().startCameraStream(WEBCAM.getVisionPortal(), 0);
+//                FtcDashboard.getInstance().startCameraStream(WEBCAM
+//                .getVisionPortal(), 0);
 //
 //            } else {
 //                FtcDashboard.getInstance().stopCameraStream();
