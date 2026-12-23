@@ -163,8 +163,9 @@ public class CustomLinearOp extends LinearOpMode {
                 // Continue to next candidate
             }
         }
-        throw new IllegalArgumentException("Unable to find a hardware device "
-                + "with names " + java.util.Arrays.toString(candidates));
+        throw new IllegalArgumentException(
+                "Unable to find a hardware device " + "with names " +
+                        java.util.Arrays.toString(candidates));
     }
 
     /**
@@ -219,17 +220,17 @@ public class CustomLinearOp extends LinearOpMode {
             // Stick to a single well established naming convention to avoid
             // looping through the hardware map
 
-            DcMotor frontLeftMotor = hardwareMap.get(DcMotor.class,
-                    "frontLeftMotor");
+            DcMotor frontLeftMotor =
+                    hardwareMap.get(DcMotor.class, "frontLeftMotor");
 
-            DcMotor frontRightMotor = hardwareMap.get(DcMotor.class,
-                    "frontRightMotor");
+            DcMotor frontRightMotor =
+                    hardwareMap.get(DcMotor.class, "frontRightMotor");
 
-            DcMotor backLeftMotor = hardwareMap.get(DcMotor.class,
-                    "backLeftMotor");
+            DcMotor backLeftMotor =
+                    hardwareMap.get(DcMotor.class, "backLeftMotor");
 
-            DcMotor backRightMotor = hardwareMap.get(DcMotor.class,
-                    "backRightMotor");
+            DcMotor backRightMotor =
+                    hardwareMap.get(DcMotor.class, "backRightMotor");
 
             // Approximate measurements from the CAD model (in inches).
             // The wheel circumference is 4 inches in diameter multiplied by π.
@@ -237,7 +238,8 @@ public class CustomLinearOp extends LinearOpMode {
             double gearRatio = 1.0;
             // TODO: Change the motor type as necessary.
             double ticksPerInch =
-                    frontLeftMotor.getMotorType().getTicksPerRev() * gearRatio / wheelCircumference;
+                    frontLeftMotor.getMotorType().getTicksPerRev() * gearRatio /
+                            wheelCircumference;
 
             MecanumWheels.Builder builder = new MecanumWheels.Builder()
                     // TODO: Approximate distances between wheels. Adjust as
@@ -250,18 +252,22 @@ public class CustomLinearOp extends LinearOpMode {
             // Currently reports false
             telemetry.addLine("Is valid: " + builder.isValid());
 
-            telemetry.addLine("Front left null?: " + (builder.getFrontLeftMotor() == null));
-            telemetry.addLine("Front right null?: " + (builder.getFrontRightMotor() == null));
-            telemetry.addLine("Back left null?: " + (builder.getBackLeftMotor() == null));
-            telemetry.addLine("Back right null?: " + (builder.getBackRightMotor() == null));
+            telemetry.addLine("Front left null?: " +
+                    (builder.getFrontLeftMotor() == null));
+            telemetry.addLine("Front right null?: " +
+                    (builder.getFrontRightMotor() == null));
+            telemetry.addLine(
+                    "Back left null?: " + (builder.getBackLeftMotor() == null));
+            telemetry.addLine("Back right null?: " +
+                    (builder.getBackRightMotor() == null));
             telemetry.update();
 
             // TODO: Replace with the necessary constructor.
             WHEELS = builder.build();
             if (WHEELS == null) {
-                throw new IllegalStateException("Invalid wheel builder; " +
-                        "check" + " motor " + "types and ticks " + "per " +
-                        "inch");
+                throw new IllegalStateException(
+                        "Invalid wheel builder; " + "check" + " motor " +
+                                "types and ticks " + "per " + "inch");
             }
 
         } catch (Exception e) {
@@ -271,7 +277,8 @@ public class CustomLinearOp extends LinearOpMode {
              * avoids a null pointer exception later on. Abort initialization
              *  if the drive system is unavailable.
              */
-            telemetry.addLine("ERROR: Failed to initialize wheels: \n" + e.getMessage());
+            telemetry.addLine(
+                    "ERROR: Failed to initialize wheels: \n" + e.getMessage());
             telemetry.update();
             throw new IllegalStateException("Drive initialization failed", e);
 
@@ -343,8 +350,9 @@ public class CustomLinearOp extends LinearOpMode {
         }
 
         // Map alliance to webcam color enum.
-        Webcam.Color color =
-                AUTO_CONFIG.getAllianceColor() == AutoConfigurator.AllianceColor.RED ? Webcam.Color.RED : Webcam.Color.BLUE;
+        Webcam.Color color = AUTO_CONFIG.getAllianceColor() ==
+                AutoConfigurator.AllianceColor.RED ? Webcam.Color.RED
+                : Webcam.Color.BLUE;
 
         WEBCAM.setTargetColor(color);
     }
@@ -381,8 +389,9 @@ public class CustomLinearOp extends LinearOpMode {
         // The fourth parameter (view ID) is intentionally omitted to
         // prevent the OpenCvCameraException related to a non‑empty
         // container. VisionPortal manages its own view.
-        WEBCAM = new Webcam(hardwareMap.get(WebcamName.class, "Webcam 1"),
-                resolution, poseAdjust);
+        WEBCAM =
+                new Webcam(hardwareMap.get(WebcamName.class, "Webcam 1"),
+                        resolution, poseAdjust);
 
 
         WEBCAM.getVisionPortal().setProcessorEnabled(WEBCAM.getColorProcessor(), false);
@@ -400,8 +409,11 @@ public class CustomLinearOp extends LinearOpMode {
         autoSleepEnabled = true;
 
         AUTO_CONFIG = AutoConfigurator.parseConfigFile();
-        telemetry.addData("Starting position",
-                AUTO_CONFIG.getAllianceColor() + ", " + AUTO_CONFIG.getAllianceSide().name());
+        telemetry.addData(
+                "Starting position",
+                AUTO_CONFIG.getAllianceColor() + ", " +
+                        AUTO_CONFIG.getAllianceSide().name()
+        );
 
         initWheels();
         initArm();

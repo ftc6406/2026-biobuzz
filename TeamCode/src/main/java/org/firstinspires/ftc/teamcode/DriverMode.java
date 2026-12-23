@@ -4,8 +4,27 @@ import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+
+import java.util.List;
+
 @TeleOp(name = "DriverMode")
 public class DriverMode extends CustomLinearOp {
+    /**
+     * Store the return values of {@link #processInput()}.
+     */
+    private static class ControlInput {
+        private final double horizontal;
+        private final double vertical;
+        private final double pivot;
+
+        private ControlInput(double horizontal, double vertical, double pivot) {
+            this.horizontal = horizontal;
+            this.vertical = vertical;
+            this.pivot = pivot;
+        }
+    }
+
     /**
      * The sensitivity of the robot's driving joystick.
      * TODO: Replace the driving sensitivity with an appropriate level of
@@ -101,9 +120,8 @@ public class DriverMode extends CustomLinearOp {
         int samples;
 
         for (
-                samples = 0;
-                !isStarted() && !isStopRequested() && System.currentTimeMillis() < sampleEnd;
-                samples++
+                samples = 0; !isStarted() && !isStopRequested() &&
+                System.currentTimeMillis() < sampleEnd; samples++
         ) {
             // Sample the raw inputs using the same axes used in runLoop.
             // Use the original driving directions: right stick Y, left minus
@@ -132,12 +150,8 @@ public class DriverMode extends CustomLinearOp {
             pivotOffset = 0;
         }
 
-        telemetry.addData(
-                "Control offsets", "V=%.2f H=%.2f P=%.2f",
-                verticalOffset,
-                horizontalOffset,
-                pivotOffset
-        );
+        telemetry.addData("Control offsets", "V=%.2f H=%.2f P=%.2f",
+                verticalOffset, horizontalOffset, pivotOffset);
 
         telemetry.update();
 
@@ -177,17 +191,11 @@ public class DriverMode extends CustomLinearOp {
         // Apply deadband to each input to eliminate small stick drift and
         // unintended motion.
         // Scale the inputs by the driving sensitivity.
-        double horizontal = (
-                applyDeadband(correctedHorizontal) * DRIVING_SENSITIVITY
-        );
-
-        double vertical = (
-                applyDeadband(correctedVertical) * DRIVING_SENSITIVITY
-        );
-
-        double pivot = (
-                applyDeadband(correctedPivot) * DRIVING_SENSITIVITY
-        );
+        double horizontal =
+                applyDeadband(correctedHorizontal) * DRIVING_SENSITIVITY;
+        double vertical =
+                applyDeadband(correctedVertical) * DRIVING_SENSITIVITY;
+        double pivot = applyDeadband(correctedPivot) * DRIVING_SENSITIVITY;
 
         // It is unlikely to cause issues, but for safety, clamp each value.
         horizontal = clamp(horizontal, -1.0, 1.0);
@@ -199,32 +207,16 @@ public class DriverMode extends CustomLinearOp {
          * computed motor powers. This aids in
          * diagnosing drift or inversion issues when testing on the field.
          */
-        telemetry.addData(
-                "Horizontal/corrected/raw",
-                "%5.2f/%5.2f/%5.2f",
-                horizontal,
-                correctedHorizontal,
-                rawHorizontal
-        );
+        telemetry.addData("Horizontal/corrected/raw", "%5.2f/%5.2f/%5.2f",
+                horizontal, correctedHorizontal, rawHorizontal);
 
-        telemetry.addData(
-                "Vertical/corrected/raw",
-                "%5.2f/%5.2f/%5.2f",
-                vertical,
-                correctedVertical,
-                rawVertical
-        );
+        telemetry.addData("Vertical/corrected/raw", "%5.2f/%5.2f/%5.2f",
+                vertical, correctedVertical, rawVertical);
 
-        telemetry.addData(
-                "Pivot/corrected/raw",
-                "%5.2f/%5.2f/%5.2f",
-                pivot,
-                correctedPivot,
-                rawPivot
-        );
+        telemetry.addData("Pivot/corrected/raw", "%5.2f/%5.2f/%5.2f", pivot,
+                correctedPivot, rawPivot);
 
         return new ControlInput(horizontal, vertical, pivot);
-
     }
 
     @Override
@@ -266,6 +258,7 @@ public class DriverMode extends CustomLinearOp {
                 startRuntimeLoop();
                 //                idle();
             }
+
         } finally {
             WHEELS.drive(0);
             launcherMotor.setPower(0);
@@ -286,7 +279,7 @@ public class DriverMode extends CustomLinearOp {
          * turns it.
          * The triggers control strafing.
          */
-        ControlInput result = processInput();
+        ControlInput controlInput = processInput();
 
         /*
          * If all inputs are within the deadband, stop all four drive motors.
@@ -295,71 +288,55 @@ public class DriverMode extends CustomLinearOp {
          * lingering motion from previous commands.
          */
         telemetry.addLine(
-                "Vert: " + result.vertical
-                        + ", Horizontal: "
-                        + result.horizontal
-                        + ", pivot: " + result.pivot
-        );
+                "Vertical: " + controlInput.vertical + ", Horizontal: " +
+                        controlInput.horizontal + ", Pivot: " +
+                        controlInput.pivot);
 
         //        telemetry.addLine(WHEELS.toString());
-
         telemetry.update();
 
         double launcherPower = gamepad2.left_trigger - gamepad2.right_trigger;
 
-        // Launcher controls
-        //        if (gamepad2.left_trigger > 0
-        //                && gamepad2.right_trigger == 0) {
-        //            launcherMotor.setPower(1.0);
-        //        } else if (gamepad2.right_trigger > 0
-        //                && gamepad2.left_trigger == 0) {
-        //            launcherMotor.setPower(-1.0);
-        //        } else {
-        //            launcherMotor.setPower(0);
-        //        }
-
+        /* Launcher controls */
         launcherMotor.setPower(launcherPower);
-
         telemetry.addData("Launcher Power", launcherPower);
-        telemetry.addData(
-                "Launcher Encoder",
-                launcherMotor.getCurrentPosition()
-        );
+        telemetry.addData("Launcher Encoder",
+                launcherMotor.getCurrentPosition());
         telemetry.update();
 
+        // Take in balls.
         if (gamepad2.dpad_up) {
             intakeMotor.setPower(1);
             intakeMotor2.setPower(-1);
 
-        } else if (gamepad2.dpad_down) {
+        }
+        // Shoot out balls.
+        else if (gamepad2.dpad_down) {
             intakeMotor.setPower(-1);
             intakeMotor2.setPower(1);
 
-        } else {
+        }
+        // Stop intake if no buttons are being pressed.
+        else {
             intakeMotor.setPower(0);
             intakeMotor2.setPower(0);
-
         }
 
-
-        if (result.vertical == 0.0
-                && result.horizontal == 0.0
-                && result.pivot == 0.0
-        ) {
+        /* Wheel controls */
+        if (controlInput.vertical == 0.0 && controlInput.horizontal == 0.0 &&
+                controlInput.pivot == 0.0) {
             if (WHEELS != null) {
                 WHEELS.drive(0);
 
             } else if (MECANUM_DRIVE != null) {
                 // For RoadRunner fallback, send zero drive powers.
-                MECANUM_DRIVE.setDrivePowers(
-                        new PoseVelocity2d(new Vector2d(0, 0), 0)
-                );
-
+                MECANUM_DRIVE.setDrivePowers(new PoseVelocity2d(new Vector2d(0, 0), 0));
             }
 
         } else {
             if (WHEELS != null) {
-                WHEELS.drive(result.horizontal, result.vertical, result.pivot);
+                WHEELS.drive(controlInput.horizontal, controlInput.vertical,
+                        controlInput.pivot);
 
             } else if (MECANUM_DRIVE != null) {
                 /*
@@ -368,33 +345,15 @@ public class DriverMode extends CustomLinearOp {
                  * Note that vertical controls forward/backward; horizontal
                  * controls strafe; pivot controls rotation.
                  */
-                PoseVelocity2d velocity = new PoseVelocity2d(
-                        new Vector2d(result.horizontal, result.vertical),
-                        result.pivot
-                );
+                PoseVelocity2d velocity =
+                        new PoseVelocity2d(new Vector2d(controlInput.horizontal, controlInput.vertical), controlInput.pivot);
 
                 MECANUM_DRIVE.setDrivePowers(velocity);
-
-
             }
         }
 
+        List<AprilTagDetection> detections = WEBCAM.getAprilTagDetections();
+
         telemetry.update();
-
-    }
-
-    /**
-     * Store the return values of {@link #processInput()}.
-     */
-    private static class ControlInput {
-        private final double horizontal;
-        private final double vertical;
-        private final double pivot;
-
-        private ControlInput(double horizontal, double vertical, double pivot) {
-            this.horizontal = horizontal;
-            this.vertical = vertical;
-            this.pivot = pivot;
-        }
     }
 }
