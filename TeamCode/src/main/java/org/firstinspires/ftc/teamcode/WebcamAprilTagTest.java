@@ -104,16 +104,16 @@ public class WebcamAprilTagTest extends LinearOpMode {
             // Unknown IDs may be visible without valid pose metadata.
             if (det.ftcPose != null) {
                 telemetry.addData(
-                    "XYZ (in)", "%.1f, %.1f, %.1f",
+                    "XYZ", "%.1f, %.1f, %.1f in",
                     det.ftcPose.x, det.ftcPose.y, det.ftcPose.z
                 );
-                telemetry.addData("Range (in)", "%.1f", det.ftcPose.range);
+                telemetry.addData("Range", "%.1f in", det.ftcPose.range);
                 telemetry.addData(
-                    "Bearing / yaw (deg)", "%.1f / %.1f",
+                    "Bearing / yaw", "%.1f / %.1f deg",
                     det.ftcPose.bearing, det.ftcPose.yaw
                 );
                 telemetry.addData(
-                    "Elevation (deg)", "%.1f",
+                    "Elevation", "%.1f deg",
                     det.ftcPose.elevation
                 );
             } else {
