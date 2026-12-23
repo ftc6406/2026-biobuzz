@@ -163,8 +163,8 @@ public class CustomLinearOp extends LinearOpMode {
                 // Continue to next candidate
             }
         }
-        throw new IllegalArgumentException("Unable to find a hardware device " +
-                "with names " + java.util.Arrays.toString(candidates));
+        throw new IllegalArgumentException("Unable to find a hardware device "
+                + "with names " + java.util.Arrays.toString(candidates));
     }
 
     /**
@@ -242,7 +242,7 @@ public class CustomLinearOp extends LinearOpMode {
             MecanumWheels.Builder builder = new MecanumWheels.Builder()
                     // TODO: Approximate distances between wheels. Adjust as
                     //  necessary if your robot's chassis dimensions differ.
-                    .setLateralWheelDistance(8.5).setLongitudinalWheelDistance(14.5).setTicksPerInch(ticksPerInch)
+                    .setLateralWheelDistance(15.75).setLongitudinalWheelDistance(12.75).setTicksPerInch(ticksPerInch)
                     // TODO: Change as necessary in accordance with your type of
                     //  wheel system.
                     .setFrontLeftMotor(frontLeftMotor).setFrontRightMotor(frontRightMotor).setBackLeftMotor(backLeftMotor).setBackRightMotor(backRightMotor);
@@ -259,8 +259,9 @@ public class CustomLinearOp extends LinearOpMode {
             // TODO: Replace with the necessary constructor.
             WHEELS = builder.build();
             if (WHEELS == null) {
-                throw new IllegalStateException("Invalid wheel builder; check" +
-                        " motor types and ticks " + "per " + "inch");
+                throw new IllegalStateException("Invalid wheel builder; " +
+                        "check" + " motor " + "types and ticks " + "per " +
+                        "inch");
             }
 
         } catch (Exception e) {
