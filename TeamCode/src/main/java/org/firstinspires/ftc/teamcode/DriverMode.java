@@ -5,6 +5,7 @@ import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.List;
 
@@ -64,10 +65,10 @@ public class DriverMode extends CustomLinearOp {
      */
     private double pivotOffset = 0.0;
     /**
-     * Default setting of the camera stream. Set to {@code false} if you want it
-     * off by default.
+     * Default setting of the camera stream. Set to {@code true} if you want it
+     * on by default.
      */
-    private boolean cameraStreamEnabled = true;
+    private boolean cameraStreamEnabled = false;
     /**
      * Check whether the camera is already on or off so that it is not
      * mistakenly opened or closed multiple times.
@@ -352,7 +353,20 @@ public class DriverMode extends CustomLinearOp {
             }
         }
 
+        /* Search for AprilTags. */
+        final int[] RED_IDS = {30, 31, 32, 33, 34, 35, 36, 37};
+        final int[] BLUE_IDS = {38, 39, 40, 41, 42, 43, 44, 45};
         List<AprilTagDetection> detections = WEBCAM.getAprilTagDetections();
+        AprilTagSingleDetection target = WEBCAM.pickBestDetection(
+                detections, (
+                        AUTO_CONFIG.getAllianceColor() ==
+                                AutoConfigurator.AllianceColor.RED
+                ) ? RED_IDS : BLUE_IDS
+        );
+        // Pose units are in inches.
+        if (target.ftcPose.range > 10) {
+
+        }
 
         telemetry.update();
     }
