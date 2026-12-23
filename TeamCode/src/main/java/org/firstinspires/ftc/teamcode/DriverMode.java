@@ -1,10 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
+
+import java.util.List;
 
 @TeleOp(name = "DriverMode")
 public class DriverMode extends CustomLinearOp {
@@ -29,7 +33,6 @@ public class DriverMode extends CustomLinearOp {
      *  sensitivity.
      */
     private static final double DRIVING_SENSITIVITY = 1.0;
-
     /**
      * Minimum joystick magnitude required to register movement. Inputs below
      * this threshold will be treated as zero. This helps prevent unintended
@@ -38,7 +41,6 @@ public class DriverMode extends CustomLinearOp {
      * drift.
      */
     private static final double JOY_STICK_DEADBAND = 0.07;
-
     /**
      * Measured resting offsets for the driver controls. These values are
      * sampled during the init phase (before the match begins) while the driver
@@ -47,7 +49,6 @@ public class DriverMode extends CustomLinearOp {
      * drift does not cause the robot to creep when released.
      */
     private double verticalOffset = 0.0;
-
     /**
      * Measured resting offsets for the driver controls. These values are
      * sampled during the init phase (before the match begins) while the driver
@@ -56,7 +57,6 @@ public class DriverMode extends CustomLinearOp {
      * drift does not cause the robot to creep when released.
      */
     private double horizontalOffset = 0.0;
-
     /**
      * Measured resting offsets for the driver controls. These values are
      * sampled during the init phase (before the match begins) while the driver
@@ -65,13 +65,11 @@ public class DriverMode extends CustomLinearOp {
      * drift does not cause the robot to creep when released.
      */
     private double pivotOffset = 0.0;
-
     /**
-     * Default setting of the camera stream. Set to {@code false} if you want it
-     * off by default.
+     * Default setting of the camera stream. Set to {@code true} if you want it
+     * on by default.
      */
-    private boolean cameraStreamEnabled = true;
-
+    private boolean cameraStreamEnabled = false;
     /**
      * Check whether the camera is already on or off so that it is not
      * mistakenly opened or closed multiple times.
@@ -124,9 +122,14 @@ public class DriverMode extends CustomLinearOp {
         int samples;
 
         for (
+<<<<<<< HEAD
                 samples = 0;
                 !isStarted() && !isStopRequested() && System.currentTimeMillis() < sampleEnd;
                 samples++
+=======
+                samples = 0; !isStarted() && !isStopRequested() &&
+                System.currentTimeMillis() < sampleEnd; samples++
+>>>>>>> eric-zhang-apriltag
         ) {
             // Sample the raw inputs using the same axes used in runLoop.
             // Use the original driving directions: right stick Y, left minus
@@ -145,6 +148,7 @@ public class DriverMode extends CustomLinearOp {
         }
 
         // Ignore large offsets caused by controls held during INIT.
+<<<<<<< HEAD
         if (Math.abs(verticalOffset) > JOY_STICK_DEADBAND) verticalOffset = 0;
         if (Math.abs(horizontalOffset) > JOY_STICK_DEADBAND) horizontalOffset = 0;
         if (Math.abs(pivotOffset) > JOY_STICK_DEADBAND) pivotOffset = 0;
@@ -155,6 +159,20 @@ public class DriverMode extends CustomLinearOp {
                 horizontalOffset,
                 pivotOffset
         );
+=======
+        if (Math.abs(verticalOffset) > JOY_STICK_DEADBAND) {
+            verticalOffset = 0;
+        }
+        if (Math.abs(horizontalOffset) > JOY_STICK_DEADBAND) {
+            horizontalOffset = 0;
+        }
+        if (Math.abs(pivotOffset) > JOY_STICK_DEADBAND) {
+            pivotOffset = 0;
+        }
+
+        telemetry.addData("Control offsets", "V=%.2f H=%.2f P=%.2f",
+                verticalOffset, horizontalOffset, pivotOffset);
+>>>>>>> eric-zhang-apriltag
 
         telemetry.update();
 
@@ -194,6 +212,7 @@ public class DriverMode extends CustomLinearOp {
         // Apply deadband to each input to eliminate small stick drift and
         // unintended motion.
         // Scale the inputs by the driving sensitivity.
+<<<<<<< HEAD
         double horizontal = (
                 applyDeadband(correctedHorizontal) * DRIVING_SENSITIVITY
         );
@@ -205,6 +224,13 @@ public class DriverMode extends CustomLinearOp {
         double pivot = (
                 applyDeadband(correctedPivot) * DRIVING_SENSITIVITY
         );
+=======
+        double horizontal =
+                applyDeadband(correctedHorizontal) * DRIVING_SENSITIVITY;
+        double vertical =
+                applyDeadband(correctedVertical) * DRIVING_SENSITIVITY;
+        double pivot = applyDeadband(correctedPivot) * DRIVING_SENSITIVITY;
+>>>>>>> eric-zhang-apriltag
 
         // It is unlikely to cause issues, but for safety, clamp each value.
         horizontal = clamp(horizontal, -1.0, 1.0);
@@ -216,6 +242,7 @@ public class DriverMode extends CustomLinearOp {
          * computed motor powers. This aids in
          * diagnosing drift or inversion issues when testing on the field.
          */
+<<<<<<< HEAD
         telemetry.addData(
                 "Horizontal/corrected/raw",
                 "%5.2f/%5.2f/%5.2f",
@@ -239,36 +266,47 @@ public class DriverMode extends CustomLinearOp {
                 correctedPivot,
                 rawPivot
         );
+=======
+        telemetry.addData("Horizontal/corrected/raw", "%5.2f/%5.2f/%5.2f",
+                horizontal, correctedHorizontal, rawHorizontal);
+
+        telemetry.addData("Vertical/corrected/raw", "%5.2f/%5.2f/%5.2f",
+                vertical, correctedVertical, rawVertical);
+
+        telemetry.addData("Pivot/corrected/raw", "%5.2f/%5.2f/%5.2f", pivot,
+                correctedPivot, rawPivot);
+>>>>>>> eric-zhang-apriltag
 
         return new ControlInput(horizontal, vertical, pivot);
-
     }
 
     @Override
     public void runOpMode() {
         super.runOpMode();
 
-//        if (cameraStreamEnabled) {
-//            FtcDashboard.getInstance().startCameraStream(WEBCAM.getVisionPortal(), 0);
-//
-//        }
-//
-//        boolean toggleBtn = gamepad2.dpad_up;
-//
-//        if (toggleBtn && !lastToggleBtn) {
-//            cameraStreamEnabled = !cameraStreamEnabled;
-//
-//            if (cameraStreamEnabled) {
-//                FtcDashboard.getInstance().startCameraStream(WEBCAM.getVisionPortal(), 0);
-//
-//            } else {
-//                FtcDashboard.getInstance().stopCameraStream();
-//
-//            }
-//
-//        }
+        //        if (cameraStreamEnabled) {
+        //            FtcDashboard.getInstance().startCameraStream(WEBCAM
+        //            .getVisionPortal(), 0);
+        //
+        //        }
+        //
+        //        boolean toggleBtn = gamepad2.dpad_up;
+        //
+        //        if (toggleBtn && !lastToggleBtn) {
+        //            cameraStreamEnabled = !cameraStreamEnabled;
+        //
+        //            if (cameraStreamEnabled) {
+        //                FtcDashboard.getInstance().startCameraStream(WEBCAM
+        //                .getVisionPortal(), 0);
+        //
+        //            } else {
+        //                FtcDashboard.getInstance().stopCameraStream();
+        //
+        //            }
+        //
+        //        }
 
-//        lastToggleBtn = toggleBtn;
+        //        lastToggleBtn = toggleBtn;
 
         calibrateOffsets();
 
@@ -279,8 +317,14 @@ public class DriverMode extends CustomLinearOp {
         try {
             while (opModeIsActive()) {
                 startRuntimeLoop();
+<<<<<<< HEAD
 //                idle();
             }
+=======
+                //                idle();
+            }
+
+>>>>>>> eric-zhang-apriltag
         } finally {
             WHEELS.drive(0);
             launcherMotor.setPower(0);
@@ -301,7 +345,7 @@ public class DriverMode extends CustomLinearOp {
          * turns it.
          * The triggers control strafing.
          */
-        ControlInput result = processInput();
+        ControlInput controlInput = processInput();
 
         /*
          * If all inputs are within the deadband, stop all four drive motors.
@@ -310,6 +354,7 @@ public class DriverMode extends CustomLinearOp {
          * lingering motion from previous commands.
          */
         telemetry.addLine(
+<<<<<<< HEAD
                 "Vert: " + result.vertical
                         + ", Horizontal: "
                         + result.horizontal
@@ -317,11 +362,18 @@ public class DriverMode extends CustomLinearOp {
         );
 
 //        telemetry.addLine(WHEELS.toString());
+=======
+                "Vertical: " + controlInput.vertical + ", Horizontal: " +
+                        controlInput.horizontal + ", Pivot: " +
+                        controlInput.pivot);
+>>>>>>> eric-zhang-apriltag
 
+        //        telemetry.addLine(WHEELS.toString());
         telemetry.update();
 
         double launcherPower = gamepad2.left_trigger - gamepad2.right_trigger;
 
+<<<<<<< HEAD
         // Launcher controls
 //        if (gamepad2.left_trigger > 0
 //                && gamepad2.right_trigger == 0) {
@@ -335,15 +387,24 @@ public class DriverMode extends CustomLinearOp {
 
         launcherMotor.setPower(launcherPower);
 
+=======
+        /* Launcher controls */
+        launcherMotor.setPower(launcherPower);
+>>>>>>> eric-zhang-apriltag
         telemetry.addData("Launcher Power", launcherPower);
         telemetry.addData("Launcher Encoder",
                 launcherMotor.getCurrentPosition());
         telemetry.update();
 
+<<<<<<< HEAD
+=======
+        // Take in balls.
+>>>>>>> eric-zhang-apriltag
         if (gamepad2.dpad_up) {
             intakeMotor.setPower(1);
             intakeMotor2.setPower(-1);
 
+<<<<<<< HEAD
         } else if (gamepad2.dpad_down) {
             intakeMotor.setPower(-1);
             intakeMotor2.setPower(1);
@@ -359,20 +420,43 @@ public class DriverMode extends CustomLinearOp {
                 && result.horizontal == 0.0
                 && result.pivot == 0.0
         ) {
+=======
+        }
+        // Shoot out balls.
+        else if (gamepad2.dpad_down) {
+            intakeMotor.setPower(-1);
+            intakeMotor2.setPower(1);
+
+        }
+        // Stop intake if no buttons are being pressed.
+        else {
+            intakeMotor.setPower(0);
+            intakeMotor2.setPower(0);
+        }
+
+        /* Wheel controls */
+        if (controlInput.vertical == 0.0 && controlInput.horizontal == 0.0 &&
+                controlInput.pivot == 0.0) {
+>>>>>>> eric-zhang-apriltag
             if (WHEELS != null) {
                 WHEELS.drive(0);
 
             } else if (MECANUM_DRIVE != null) {
                 // For RoadRunner fallback, send zero drive powers.
+<<<<<<< HEAD
                 MECANUM_DRIVE.setDrivePowers(
                         new PoseVelocity2d(new Vector2d(0, 0), 0)
                 );
 
+=======
+                MECANUM_DRIVE.setDrivePowers(new PoseVelocity2d(new Vector2d(0, 0), 0));
+>>>>>>> eric-zhang-apriltag
             }
 
         } else {
             if (WHEELS != null) {
-                WHEELS.drive(result.horizontal, result.vertical, result.pivot);
+                WHEELS.drive(controlInput.horizontal, controlInput.vertical,
+                        controlInput.pivot);
 
             } else if (MECANUM_DRIVE != null) {
                 /*
@@ -381,6 +465,7 @@ public class DriverMode extends CustomLinearOp {
                  * Note that vertical controls forward/backward; horizontal
                  * controls strafe; pivot controls rotation.
                  */
+<<<<<<< HEAD
                 PoseVelocity2d velocity = new PoseVelocity2d(
                         new Vector2d(result.horizontal, result.vertical),
                         result.pivot
@@ -389,10 +474,31 @@ public class DriverMode extends CustomLinearOp {
                 MECANUM_DRIVE.setDrivePowers(velocity);
 
 
+=======
+                PoseVelocity2d velocity =
+                        new PoseVelocity2d(new Vector2d(controlInput.horizontal, controlInput.vertical), controlInput.pivot);
+
+                MECANUM_DRIVE.setDrivePowers(velocity);
+>>>>>>> eric-zhang-apriltag
             }
         }
 
-        telemetry.update();
+        /* Search for AprilTags. */
+        final int[] RED_IDS = {30, 31, 32, 33, 34, 35, 36, 37};
+        final int[] BLUE_IDS = {38, 39, 40, 41, 42, 43, 44, 45};
+        List<AprilTagDetection> detections = WEBCAM.getAprilTagDetections();
+        AprilTagSingleDetection target = WEBCAM.pickBestDetection(
+                detections, (
+                        AUTO_CONFIG.getAllianceColor() ==
+                                AutoConfigurator.AllianceColor.RED
+                ) ? RED_IDS : BLUE_IDS
+        );
+        telemetry.addData("Target ID", target.id);
+        // Pose units are in inches.
+        if (target.ftcPose.range > 10) {
 
+        }
+
+        telemetry.update();
     }
 }

@@ -18,63 +18,12 @@ import java.util.stream.Collectors;
 @TeleOp(name = "AutoConfigurator")
 public class AutoConfigurator extends OpMode {
     /**
-     * Store whether the robot is on the red or blue alliance.
-     */
-    public enum AllianceColor {
-        RED,
-        BLUE
-    }
-
-    /**
-     * Store whether the robot is on the far or near side.
-     */
-    public enum AllianceSide {
-        FAR,
-        NEAR
-    }
-
-    /**
-     * Represent the data in {@link #CONFIG_FILE} as enums.
-     */
-    public static class AutoConfig {
-        private final AllianceColor ALLIANCE_COLOR;
-        private final AllianceSide ALLIANCE_SIDE;
-
-        public AutoConfig(
-            AllianceColor allianceColor,
-            AllianceSide allianceSide
-        ) {
-            this.ALLIANCE_COLOR = allianceColor;
-            this.ALLIANCE_SIDE = allianceSide;
-        }
-
-        /**
-         * Return the alliance color stored in {@link #CONFIG_FILE}.
-         *
-         * @return The alliance color stored in {@link #CONFIG_FILE}.
-         */
-        public AllianceColor getAllianceColor() {
-            return ALLIANCE_COLOR;
-        }
-
-        /**
-         * Return the alliance side stored in {@link #CONFIG_FILE}.
-         *
-         * @return The alliance side stored in {@link #CONFIG_FILE}.
-         */
-        public AllianceSide getAllianceSide() {
-            return ALLIANCE_SIDE;
-        }
-    }
-
-    /**
      * The directory that all the files are saved to.
      */
     private static final String DIRECTORY =
-        Environment.getExternalStorageDirectory()
-                   .getAbsolutePath()
-        + "/ftc/";
-
+            Environment.getExternalStorageDirectory()
+                    .getAbsolutePath()
+                    + "/ftc/";
     /**
      * Name of the config file, which is inside the directory specified by
      * {@link #DIRECTORY}.
@@ -106,11 +55,11 @@ public class AutoConfigurator extends OpMode {
          * If the file is unreadable for some reason, return null.
          */
         try (BufferedReader buffer = new BufferedReader(new FileReader(
-            CONFIG_FILE))) {
+                CONFIG_FILE))) {
             // Read all the lines joined by newlines.
             String fileString = String.join(
-                "\n",
-                buffer.lines().collect(Collectors.joining())
+                    "\n",
+                    buffer.lines().collect(Collectors.joining())
             ).trim();
 
             // If the file is invalid, treat it as invalid.
@@ -148,8 +97,8 @@ public class AutoConfigurator extends OpMode {
         String[] values = fileString.split(SEPARATOR);
         try {
             return new AutoConfig(
-                AllianceColor.valueOf(values[0]),
-                AllianceSide.valueOf(values[1])
+                    AllianceColor.valueOf(values[0]),
+                    AllianceSide.valueOf(values[1])
             );
 
         } catch (IndexOutOfBoundsException exception) {
@@ -166,26 +115,26 @@ public class AutoConfigurator extends OpMode {
         if (gamepad1.y || gamepad2.y) {
             // Orange button
             positionString = AllianceColor.RED.name()
-                             + SEPARATOR
-                             + AllianceSide.NEAR.name();
+                    + SEPARATOR
+                    + AllianceSide.NEAR.name();
 
         } else if (gamepad1.b || gamepad2.b) {
             // Red button
             positionString = AllianceColor.RED.name()
-                             + SEPARATOR
-                             + AllianceSide.FAR.name();
+                    + SEPARATOR
+                    + AllianceSide.FAR.name();
 
         } else if (gamepad1.a || gamepad2.a) {
             // Green button
             positionString = AllianceColor.BLUE.name()
-                             + SEPARATOR
-                             + AllianceSide.NEAR.name();
+                    + SEPARATOR
+                    + AllianceSide.NEAR.name();
 
         } else if (gamepad1.x || gamepad2.x) {
             // Blue button
             positionString = AllianceColor.BLUE.name()
-                             + SEPARATOR
-                             + AllianceSide.FAR.name();
+                    + SEPARATOR
+                    + AllianceSide.FAR.name();
         }
 
         // Do nothing if the driver didn't press any buttons.
@@ -201,7 +150,7 @@ public class AutoConfigurator extends OpMode {
 
         } catch (IOException e) {
             telemetry.addLine("ERROR: FAILED TO WRITE AUTO CONFIG TO "
-                              + CONFIG_FILE);
+                    + CONFIG_FILE);
             telemetry.addLine(e.toString());
         }
 
@@ -225,9 +174,9 @@ public class AutoConfigurator extends OpMode {
         telemetry.update();
         String fileData = readConfigFile();
         telemetry.addLine(
-            (fileData != null) ?
-            "Current config: " + fileData :
-            "ERROR: FAILED TO READ AUTO CONFIG FROM " + CONFIG_FILE
+                (fileData != null) ?
+                        "Current config: " + fileData :
+                        "ERROR: FAILED TO READ AUTO CONFIG FROM " + CONFIG_FILE
         );
 
         // If the directory and file do not exist, create them.
@@ -247,5 +196,55 @@ public class AutoConfigurator extends OpMode {
         }
 
         writeConfigFile();
+    }
+
+    /**
+     * Store whether the robot is on the red or blue alliance.
+     */
+    public enum AllianceColor {
+        RED,
+        BLUE
+    }
+
+    /**
+     * Store whether the robot is on the far or near side.
+     */
+    public enum AllianceSide {
+        FAR,
+        NEAR
+    }
+
+    /**
+     * Represent the data in {@link #CONFIG_FILE} as enums.
+     */
+    public static class AutoConfig {
+        private final AllianceColor ALLIANCE_COLOR;
+        private final AllianceSide ALLIANCE_SIDE;
+
+        public AutoConfig(
+                AllianceColor allianceColor,
+                AllianceSide allianceSide
+        ) {
+            this.ALLIANCE_COLOR = allianceColor;
+            this.ALLIANCE_SIDE = allianceSide;
+        }
+
+        /**
+         * Return the alliance color stored in {@link #CONFIG_FILE}.
+         *
+         * @return The alliance color stored in {@link #CONFIG_FILE}.
+         */
+        public AllianceColor getAllianceColor() {
+            return ALLIANCE_COLOR;
+        }
+
+        /**
+         * Return the alliance side stored in {@link #CONFIG_FILE}.
+         *
+         * @return The alliance side stored in {@link #CONFIG_FILE}.
+         */
+        public AllianceSide getAllianceSide() {
+            return ALLIANCE_SIDE;
+        }
     }
 }
