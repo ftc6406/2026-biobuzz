@@ -363,6 +363,7 @@ public class DriverMode extends CustomLinearOp {
                                 AutoConfigurator.AllianceColor.RED
                 ) ? RED_IDS : BLUE_IDS
         );
+        telemetry.addData("Target ID", target.id);
         // Pose units are in inches.
         if (target.ftcPose.range > 10) {
 
