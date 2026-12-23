@@ -50,6 +50,7 @@ public class WebcamAprilTagTest extends LinearOpMode {
                 reportDetections();
                 sleep(50);
             }
+
         } finally {
             if (webcam != null) {
                 webcam.getVisionPortal().close();
@@ -104,18 +105,22 @@ public class WebcamAprilTagTest extends LinearOpMode {
             // Unknown IDs may be visible without valid pose metadata.
             if (det.ftcPose != null) {
                 telemetry.addData(
-                    "XYZ", "%.1f, %.1f, %.1f in",
+                    "XYZ",
+                    "%.1f, %.1f, %.1f in",
                     det.ftcPose.x, det.ftcPose.y, det.ftcPose.z
                 );
                 telemetry.addData("Range", "%.1f in", det.ftcPose.range);
                 telemetry.addData(
-                    "Bearing / yaw", "%.1f / %.1f deg",
+                    "Bearing / yaw",
+                    "%.1f / %.1f deg",
                     det.ftcPose.bearing, det.ftcPose.yaw
                 );
                 telemetry.addData(
-                    "Elevation", "%.1f deg",
+                    "Elevation",
+                    "%.1f deg",
                     det.ftcPose.elevation
                 );
+
             } else {
                 telemetry.addLine("ID recognized; pose unavailable");
             }
@@ -126,8 +131,8 @@ public class WebcamAprilTagTest extends LinearOpMode {
             (allianceColor == AllianceColor.RED) ? RED_IDS : BLUE_IDS
         );
         telemetry.addData(
-            "Selected target", target == null
-                               ? "None" : Webcam.getBioBuzzTagName(target.id)
+            "Selected target",
+            target == null ? "None" : Webcam.getBioBuzzTagName(target.id)
         );
 
         telemetry.update();
