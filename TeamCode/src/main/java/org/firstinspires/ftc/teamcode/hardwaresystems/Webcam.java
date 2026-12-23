@@ -6,9 +6,9 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import org.firstinspires.ftc.vision.opencv.ImageRegion;
 import org.firstinspires.ftc.vision.opencv.PredominantColorProcessor;
 import org.opencv.core.Scalar;
@@ -146,9 +146,9 @@ public class Webcam {
      *                   to the robot.
      */
     public Webcam(
-            WebcamName webcamName,
-            int[] resolution,
-            double[] poseAdjust
+        WebcamName webcamName,
+        int[] resolution,
+        double[] poseAdjust
     ) {
         this(webcamName, resolution, poseAdjust, -1);
     }
@@ -166,10 +166,10 @@ public class Webcam {
      * @param cameraMonitorViewId The ID for the preview container.
      */
     public Webcam(
-            WebcamName webcamName,
-            int[] resolution,
-            double[] poseAdjust,
-            int cameraMonitorViewId
+        WebcamName webcamName,
+        int[] resolution,
+        double[] poseAdjust,
+        int cameraMonitorViewId
     ) {
         // Save pose adjustment values (reference is stored directly).
         this.poseAdjust = poseAdjust;
@@ -184,48 +184,72 @@ public class Webcam {
         // This library supplies camera-relative pose, not field localization.
         AprilTagLibrary.Builder tagLibrary = new AprilTagLibrary.Builder();
         for (int id = 30; id <= 45; id++) {
-            tagLibrary.addTag(id, getBioBuzzTagName(id), 3.25, DistanceUnit.INCH);
+            tagLibrary.addTag(
+                id,
+                getBioBuzzTagName(id),
+                3.25,
+                DistanceUnit.INCH
+            );
         }
 
         APRIL_TAG_PROCESSOR = new AprilTagProcessor.Builder()
-                .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
-                .setTagLibrary(tagLibrary.build())
-                .setDrawTagOutline(true)
-                .setOutputUnits(
-                        DistanceUnit.INCH,
-                        org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.DEGREES
-                )
-                .build();
+            .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
+            .setTagLibrary(tagLibrary.build())
+            .setDrawTagOutline(true)
+            .setOutputUnits(
+                DistanceUnit.INCH,
+                org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.DEGREES
+            )
+            .build();
 
         // Create a predominant color processor with a center ROI and a set
         // of swatches.
         COLOR_PROCESSOR = new PredominantColorProcessor.Builder()
-                .setRoi(ImageRegion.asUnityCenterCoordinates(-0.5, 0.5, 0.5, -0.5))
-                .setSwatches(
-                        PredominantColorProcessor.Swatch.RED,
-                        PredominantColorProcessor.Swatch.BLUE,
-                        PredominantColorProcessor.Swatch.YELLOW,
-                        PredominantColorProcessor.Swatch.BLACK,
-                        PredominantColorProcessor.Swatch.WHITE
-                )
-                .build();
+            .setRoi(ImageRegion.asUnityCenterCoordinates(-0.5, 0.5, 0.5, -0.5))
+            .setSwatches(
+                PredominantColorProcessor.Swatch.RED,
+                PredominantColorProcessor.Swatch.BLUE,
+                PredominantColorProcessor.Swatch.YELLOW,
+                PredominantColorProcessor.Swatch.BLACK,
+                PredominantColorProcessor.Swatch.WHITE
+            )
+            .build();
 
         // Build the VisionPortal using the Builder pattern.
         // It owns the USB camera and runs the color and AprilTag processors.
         // autoStopLiveView means the RC preview pauses when no processors
         // are enabled.
         VisionPortal.Builder builder = new VisionPortal.Builder()
-                .addProcessor(COLOR_PROCESSOR)
-                .addProcessor(APRIL_TAG_PROCESSOR)
-                .setCamera(webcamName)
-                .setCameraResolution(
-                        new Size(resolution[0], resolution[1])
-                )
-                .enableLiveView(true)
-                .setAutoStopLiveView(false);
+            .addProcessor(COLOR_PROCESSOR)
+            .addProcessor(APRIL_TAG_PROCESSOR)
+            .setCamera(webcamName)
+            .setCameraResolution(
+                new Size(resolution[0], resolution[1])
+            )
+            .enableLiveView(true)
+            .setAutoStopLiveView(false);
 
         // Create the VisionPortal instance.
         VISION_PORTAL = builder.build();
+    }
+
+    /**
+     * Return the BIOBUZZ cell and tag ID for a detected marker.
+     */
+    public static String getBioBuzzTagName(int id) {
+        if (id >= 30 && id <= 33) {
+            return "Red opposite audience " + id;
+        }
+        if (id >= 34 && id <= 37) {
+            return "Red audience " + id;
+        }
+        if (id >= 38 && id <= 41) {
+            return "Blue audience " + id;
+        }
+        if (id >= 42 && id <= 45) {
+            return "Blue opposite audience " + id;
+        }
+        return "Unknown " + id;
     }
 
     /**
@@ -290,29 +314,20 @@ public class Webcam {
     }
 
     /**
-     * Return the BIOBUZZ cell and tag ID for a detected marker.
-     */
-    public static String getBioBuzzTagName(int id) {
-        if (id >= 30 && id <= 33) return "Red opposite audience " + id;
-        if (id >= 34 && id <= 37) return "Red audience " + id;
-        if (id >= 38 && id <= 41) return "Blue audience " + id;
-        if (id >= 42 && id <= 45) return "Blue opposite audience " + id;
-        return "Unknown " + id;
-    }
-
-    /**
      * Pick a matching AprilTag, favoring the camera center and shorter range.
      * Never fall back to the opposing alliance or a tag without a valid pose.
      *
-     * @param detections The AprilTags that have been detected.
+     * @param detections  The AprilTags that have been detected.
      * @param aprilTagIds The AprilTag IDs to detect.
      * @return The best matching AprilTag, or null if none is available.
      */
     public AprilTagSingleDetection pickBestDetection(
-            List<AprilTagDetection> detections,
-            int[] aprilTagIds
+        List<AprilTagDetection> detections,
+        int[] aprilTagIds
     ) {
-        if (detections == null || aprilTagIds == null) return null;
+        if (detections == null || aprilTagIds == null) {
+            return null;
+        }
 
         double halfWidth = RESOLUTION[0] / 2.0;
         AprilTagSingleDetection best = null;
@@ -320,12 +335,16 @@ public class Webcam {
 
         for (AprilTagDetection detection : detections) {
             // SDK 12 separates individual tags from tag clusters.
-            if (!(detection instanceof AprilTagSingleDetection)) continue;
+            if (!(detection instanceof AprilTagSingleDetection)) {
+                continue;
+            }
             AprilTagSingleDetection singleDet =
-                    (AprilTagSingleDetection) detection;
+                (AprilTagSingleDetection) detection;
 
             if (singleDet.ftcPose == null
-                    || singleDet.center == null) continue;
+                || singleDet.center == null) {
+                continue;
+            }
 
             boolean idMatch = false;
             for (int id : aprilTagIds) {
@@ -334,13 +353,19 @@ public class Webcam {
                     break;
                 }
             }
-            if (!idMatch) continue;
+            if (!idMatch) {
+                continue;
+            }
 
+            // The range is measured in inches.
             double range = singleDet.ftcPose.range;
             if (!Double.isFinite(range) || range <= 0
-                    || !Double.isFinite(singleDet.center.x)) continue;
+                || !Double.isFinite(singleDet.center.x)) {
+                continue;
+            }
 
-            // Same pixel/range scoring approach as last season.
+            // Pick the detection with the smallest pixel error
+            // and closest distance.
             double pixelError = Math.abs(singleDet.center.x - halfWidth);
             double score = -pixelError - (25.0 * range * 0.0254);
             if (score > bestScore) {
