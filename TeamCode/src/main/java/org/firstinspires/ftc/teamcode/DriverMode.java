@@ -75,12 +75,6 @@ public class DriverMode extends CustomLinearOp {
      */
     private boolean lastToggleBtn = false;
 
-    {
-        WHEELS.drive(0);
-        launcherMotor.setPower(0);
-        intakeMotor.setPower(0);
-    }
-
     /**
      * Clamp {@code value} between {@code min} and {@code max}. Do the exact
      * same thing as {@code  Math.clamp(float, float, float)} because
@@ -265,7 +259,9 @@ public class DriverMode extends CustomLinearOp {
             }
 
         } finally {
-            WHEELS.drive(0);
+            if (WHEELS != null) {
+                WHEELS.drive(0);
+            }
             launcherMotor.setPower(0);
             intakeMotor.setPower(0);
         }
@@ -361,28 +357,28 @@ public class DriverMode extends CustomLinearOp {
         final int[] RED_IDS = {30, 31, 32, 33, 34, 35, 36, 37};
         final int[] BLUE_IDS = {38, 39, 40, 41, 42, 43, 44, 45};
         List<AprilTagDetection> detections = WEBCAM.getAprilTagDetections();
-        AprilTagSingleDetection target =
-                WEBCAM.pickBestDetection(
-                        detections, AUTO_CONFIG.getAllianceColor() ==
-                                AutoConfigurator.AllianceColor.RED ? RED_IDS
-                                : BLUE_IDS
-                );
-        telemetry.addData("Target ID", target.id);
+        AprilTagSingleDetection target = WEBCAM.pickBestDetection(
+                detections, AUTO_CONFIG.getAllianceColor() ==
+                        AutoConfigurator.AllianceColor.RED ? RED_IDS : BLUE_IDS
+        );
+        if (target != null) {
+            telemetry.addData("Target ID", target.id);
 
-        // Predict if the ball will land too left or right.
-        if (target.ftcPose.x < -10) {
-            telemetry.addLine("Too right");
-        } else if (target.ftcPose.x > 10) {
-            telemetry.addLine("Too left");
-        }
+            // Predict if the ball will land too left or right.
+            if (target.ftcPose.x < -10) {
+                telemetry.addLine("Too right");
+            } else if (target.ftcPose.x > 10) {
+                telemetry.addLine("Too left");
+            }
 
-        // Predict if the ball will land too far or near.
-        if (target.ftcPose.y > 32) {
-            telemetry.addLine("Too far");
-        } else if (target.ftcPose.y < 16) {
-            telemetry.addLine("Too close");
-        } else {
-            telemetry.addLine("Right distance");
+            // Predict if the ball will land too far or near.
+            if (target.ftcPose.y > 32) {
+                telemetry.addLine("Too far");
+            } else if (target.ftcPose.y < 16) {
+                telemetry.addLine("Too close");
+            } else {
+                telemetry.addLine("Right distance");
+            }
         }
 
         telemetry.update();
