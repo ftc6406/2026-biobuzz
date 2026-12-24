@@ -370,9 +370,9 @@ public class DriverMode extends CustomLinearOp {
         telemetry.addData("Target ID", target.id);
 
         // Predict if the ball will land too left or right.
-        if (target.ftcPose.x < -5) {
+        if (target.ftcPose.x < -10) {
             telemetry.addLine("Too left");
-        } else if (target.ftcPose.x > 5) {
+        } else if (target.ftcPose.x > 10) {
             telemetry.addLine("Too right");
         }
 
