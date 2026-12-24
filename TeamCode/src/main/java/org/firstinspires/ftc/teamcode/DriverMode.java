@@ -361,15 +361,25 @@ public class DriverMode extends CustomLinearOp {
         final int[] RED_IDS = {30, 31, 32, 33, 34, 35, 36, 37};
         final int[] BLUE_IDS = {38, 39, 40, 41, 42, 43, 44, 45};
         List<AprilTagDetection> detections = WEBCAM.getAprilTagDetections();
-        AprilTagSingleDetection target = WEBCAM.pickBestDetection(
-                detections, AUTO_CONFIG.getAllianceColor() ==
-                        AutoConfigurator.AllianceColor.RED ? RED_IDS : BLUE_IDS
-        );
+        AprilTagSingleDetection target =
+                WEBCAM.pickBestDetection(
+                        detections, AUTO_CONFIG.getAllianceColor() ==
+                                AutoConfigurator.AllianceColor.RED ? RED_IDS
+                                : BLUE_IDS
+                );
         telemetry.addData("Target ID", target.id);
-        // Pose units are in inches.
-        if (target.ftcPose.range > 32) {
+
+        // Predict if the ball will land too left or right.
+        if (target.ftcPose.x < -5) {
+            telemetry.addLine("Too left");
+        } else if (target.ftcPose.x > 5) {
+            telemetry.addLine("Too right");
+        }
+
+        // Predict if the ball will land too far or near.
+        if (target.ftcPose.y > 32) {
             telemetry.addLine("Too far");
-        } else if (target.ftcPose.range < 16) {
+        } else if (target.ftcPose.y < 16) {
             telemetry.addLine("Too close");
         } else {
             telemetry.addLine("Right distance");
