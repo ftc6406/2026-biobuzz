@@ -294,7 +294,6 @@ public class DriverMode extends CustomLinearOp {
                         controlInput.pivot);
 
         // telemetry.addLine(WHEELS.toString());
-        telemetry.update();
 
         double launcherPower = gamepad2.left_trigger - gamepad2.right_trigger;
 
@@ -303,7 +302,6 @@ public class DriverMode extends CustomLinearOp {
         telemetry.addData("Launcher Power", launcherPower);
         telemetry.addData("Launcher Encoder",
                 launcherMotor.getCurrentPosition());
-        telemetry.update();
 
         // Take in balls.
         if (gamepad2.dpad_up) {
