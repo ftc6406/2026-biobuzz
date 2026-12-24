@@ -367,9 +367,9 @@ public class DriverMode extends CustomLinearOp {
         );
         telemetry.addData("Target ID", target.id);
         // Pose units are in inches.
-        if (target.ftcPose.range > 12) {
+        if (target.ftcPose.range > 32) {
             telemetry.addLine("Too far");
-        } else if (target.ftcPose.range < 5) {
+        } else if (target.ftcPose.range < 12) {
             telemetry.addLine("Too close");
         } else {
             telemetry.addLine("Right distance");
