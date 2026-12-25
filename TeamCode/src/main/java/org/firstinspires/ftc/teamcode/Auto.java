@@ -22,16 +22,12 @@ public class Auto extends CustomLinearOp {
         try {
             WHEELS.drive(0, -1, 0);
             sleep(700);
+
         } finally {
             WHEELS.drive(0, 0, 0);
             launcherMotor.setPower(0);
             intakeMotor.setPower(0);
             intakeMotor2.setPower(0);
         }
-        // Drives forward 100.
-        //        Pose2d startPose = new Pose2d(0.0, 0.0, 0.0);
-        //        MECANUM_DRIVE.actionBuilder(startPose)
-        //                     .lineToY(100)
-        //                     .build();
     }
 }

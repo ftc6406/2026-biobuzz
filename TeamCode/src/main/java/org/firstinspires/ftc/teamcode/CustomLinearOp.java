@@ -24,57 +24,46 @@ import java.util.Set;
  */
 public class CustomLinearOp extends LinearOpMode {
     /* Robot systems */
-
     /**
      * Whether the robot will automatically sleep after each command.
      */
     protected boolean autoSleepEnabled;
-
     /**
      * Use for our own system.
      * TODO: By default, the class is set to {@link Wheels}. Replace as
      *  necessary.
      */
     protected MecanumWheels WHEELS;
-
     /**
      * Use for RoadRunner.
      * TODO: By default, the class is set to {@link MecanumDrive}. Replace as
      *  necessary.
      */
     protected MecanumDrive MECANUM_DRIVE;
-
     /**
      * The arm used by the robot.
      * TODO: By default, the type is set to {@link Arm}. Replace or delete as
      *  necessary.
      */
     protected Arm ARM;
-
     /**
      * The claw used by the robot.
      * TODO: By default, the type is set to {@link Claw}. Replace or delete
      *  as necessary.
      */
     protected Claw CLAW;
-
     /**
      * The webcam used by the robot.
      */
     protected Webcam WEBCAM;
-
     /**
      * The AprilTag ID for the red alliance.
-     * TODO: Replace with your real AprilTag IDs for this season.
      */
-    protected Set<Integer> RED_APRILTAG_IDS =
-        java.util.Collections.singleton(-1);
+    protected Set<Integer> RED_APRILTAG_IDS;
     /**
      * The AprilTag ID for the red alliance.
-     * TODO: Replace with your real AprilTag IDs for this season.
      */
-    protected Set<Integer> BLUE_APRILTAG_IDS =
-        java.util.Collections.singleton(-1);
+    protected Set<Integer> BLUE_APRILTAG_IDS;
 
     protected DcMotor launcherMotor;
 
@@ -107,7 +96,7 @@ public class CustomLinearOp extends LinearOpMode {
         HashSet<CRServo> crServos = new HashSet<>();
         // hardwareMap.crservo stores all the CRServos as name-device pairs.
         for (Map.Entry<String, CRServo> hardwareDevice :
-            hardwareMap.crservo.entrySet()) {
+                hardwareMap.crservo.entrySet()) {
             crServos.add(hardwareDevice.getValue());
         }
 
@@ -128,10 +117,8 @@ public class CustomLinearOp extends LinearOpMode {
         // Loop through each DeviceMapping (e.g., Servos and DcMotors).
         for (HardwareMap.DeviceMapping<? extends HardwareDevice> deviceMapping : hardwareMap.allDeviceMappings) {
             // Check if each device in the mapping is null.
-            for (
-                Map.Entry<String, ? extends HardwareDevice> hardwareDevice :
-                deviceMapping.entrySet()
-            ) {
+            for (Map.Entry<String, ? extends HardwareDevice> hardwareDevice :
+                    deviceMapping.entrySet()) {
                 if (hardwareDevice.getValue() == null) {
                     missingHardwareDevices.add(hardwareDevice.getKey());
                 }
@@ -166,8 +153,8 @@ public class CustomLinearOp extends LinearOpMode {
             }
         }
         throw new IllegalArgumentException(
-            "Unable to find a hardware device with names "
-            + java.util.Arrays.toString(candidates));
+                "Unable to find a hardware device with names " +
+                        java.util.Arrays.toString(candidates));
     }
 
     /**
@@ -225,20 +212,14 @@ public class CustomLinearOp extends LinearOpMode {
             DcMotor frontLeftMotor =
                     hardwareMap.get(DcMotor.class, "frontLeftMotor");
 
-            DcMotor frontRightMotor = hardwareMap.get(
-                DcMotor.class,
-                "frontRightMotor"
-            );
+            DcMotor frontRightMotor =
+                    hardwareMap.get(DcMotor.class, "frontRightMotor");
 
-            DcMotor backLeftMotor = hardwareMap.get(
-                DcMotor.class,
-                "backLeftMotor"
-            );
+            DcMotor backLeftMotor =
+                    hardwareMap.get(DcMotor.class, "backLeftMotor");
 
-            DcMotor backRightMotor = hardwareMap.get(
-                DcMotor.class,
-                "backRightMotor"
-            );
+            DcMotor backRightMotor =
+                    hardwareMap.get(DcMotor.class, "backRightMotor");
 
             // Approximate measurements from the CAD model (in inches).
             // The wheel circumference is 4 inches in diameter multiplied by π.
@@ -246,9 +227,8 @@ public class CustomLinearOp extends LinearOpMode {
             double gearRatio = 1.0;
             // TODO: Change the motor type as necessary.
             double ticksPerInch = (
-                frontLeftMotor.getMotorType().getTicksPerRev()
-                * gearRatio
-                / wheelCircumference
+                    frontLeftMotor.getMotorType().getTicksPerRev() * gearRatio /
+                            wheelCircumference
             );
 
 
@@ -289,7 +269,7 @@ public class CustomLinearOp extends LinearOpMode {
              * if the drive system is unavailable.
              */
             telemetry.addLine(
-                "ERROR: Failed to initialize wheels: \n" + e.getMessage());
+                    "ERROR: Failed to initialize wheels: \n" + e.getMessage());
             telemetry.update();
             throw new IllegalStateException("Drive initialization failed", e);
 
@@ -346,7 +326,7 @@ public class CustomLinearOp extends LinearOpMode {
          *  You might want to look at the class and code from previous years
          *  for reference.
          */
-        //        CLAW = new Claw.Builder().build();
+        // CLAW = new Claw.Builder().build();
     }
 
     /**
@@ -409,8 +389,7 @@ public class CustomLinearOp extends LinearOpMode {
         WEBCAM.setAprilTagDecimation(1.0f);
 
 
-        WEBCAM.getVisionPortal()
-              .setProcessorEnabled(WEBCAM.getColorProcessor(), false);
+        WEBCAM.getVisionPortal().setProcessorEnabled(WEBCAM.getColorProcessor(), false);
         WEBCAM.setAprilTagDecimation(1.0f);
 
         applyAllianceToWebcam();
@@ -426,8 +405,7 @@ public class CustomLinearOp extends LinearOpMode {
 
         AUTO_CONFIG = AutoConfigurator.parseConfigFile();
         telemetry.addData(
-                "Starting position",
-                AUTO_CONFIG.getAllianceColor() + ", " +
+                "Starting position", AUTO_CONFIG.getAllianceColor() + ", " +
                         AUTO_CONFIG.getAllianceSide().name()
         );
 
@@ -451,12 +429,12 @@ public class CustomLinearOp extends LinearOpMode {
         // Camera is not used by the current match routines.
         initWebcam(cameraMonitorViewId);
 
+        RED_APRILTAG_IDS = Set.of(30, 31, 32, 33, 34, 35, 36, 37);
+        BLUE_APRILTAG_IDS = Set.of(38, 39, 40, 41, 42, 43, 44, 45);
+
         telemetry.addData("cameraMonitorViewId", cameraMonitorViewId);
         telemetry.update();
 
-        //        launcherMotor.setPower(0);
-        //        intakeMotor.setPower(0);
-        //        intakeMotor2.setPower(0);
         launcherMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
