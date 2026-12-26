@@ -28,34 +28,40 @@ public class CustomLinearOp extends LinearOpMode {
      * Whether the robot will automatically sleep after each command.
      */
     protected boolean autoSleepEnabled;
+
     /**
      * Use for our own system.
      * TODO: By default, the class is set to {@link Wheels}. Replace as
      *  necessary.
      */
     protected MecanumWheels WHEELS;
+
     /**
      * Use for RoadRunner.
      * TODO: By default, the class is set to {@link MecanumDrive}. Replace as
      *  necessary.
      */
     protected MecanumDrive MECANUM_DRIVE;
+
     /**
      * The arm used by the robot.
      * TODO: By default, the type is set to {@link Arm}. Replace or delete as
      *  necessary.
      */
     protected Arm ARM;
+
     /**
      * The claw used by the robot.
      * TODO: By default, the type is set to {@link Claw}. Replace or delete
      *  as necessary.
      */
     protected Claw CLAW;
+
     /**
      * The webcam used by the robot.
      */
     protected Webcam WEBCAM;
+
     /**
      * The AprilTag ID for the red alliance.
      */
@@ -96,7 +102,7 @@ public class CustomLinearOp extends LinearOpMode {
         HashSet<CRServo> crServos = new HashSet<>();
         // hardwareMap.crservo stores all the CRServos as name-device pairs.
         for (Map.Entry<String, CRServo> hardwareDevice :
-                hardwareMap.crservo.entrySet()) {
+            hardwareMap.crservo.entrySet()) {
             crServos.add(hardwareDevice.getValue());
         }
 
@@ -118,7 +124,7 @@ public class CustomLinearOp extends LinearOpMode {
         for (HardwareMap.DeviceMapping<? extends HardwareDevice> deviceMapping : hardwareMap.allDeviceMappings) {
             // Check if each device in the mapping is null.
             for (Map.Entry<String, ? extends HardwareDevice> hardwareDevice :
-                    deviceMapping.entrySet()) {
+                deviceMapping.entrySet()) {
                 if (hardwareDevice.getValue() == null) {
                     missingHardwareDevices.add(hardwareDevice.getKey());
                 }
@@ -140,6 +146,7 @@ public class CustomLinearOp extends LinearOpMode {
      *
      * @param candidates One or more hardware device names to try.
      * @return The {@link DcMotor} associated with the first name found.
+     *
      * @throws IllegalArgumentException if no candidate names match a motor.
      * @deprecated The motor names should be known. Do not query for the motor.
      */
@@ -153,8 +160,8 @@ public class CustomLinearOp extends LinearOpMode {
             }
         }
         throw new IllegalArgumentException(
-                "Unable to find a hardware device with names " +
-                        java.util.Arrays.toString(candidates));
+            "Unable to find a hardware device with names "
+                + java.util.Arrays.toString(candidates));
     }
 
     /**
@@ -224,6 +231,7 @@ public class CustomLinearOp extends LinearOpMode {
             // Approximate measurements from the CAD model (in inches).
             // The wheel circumference is 4 inches in diameter multiplied by π.
             double wheelCircumference = 4.0 * Math.PI;
+            // TODO: Replace `1.0` with the actual gear ratio.
             double gearRatio = 1.0;
             // TODO: Change the motor type as necessary.
             double ticksPerInch = (
@@ -371,23 +379,17 @@ public class CustomLinearOp extends LinearOpMode {
         // right, positive y is forward, and positive z is up. Tweak
         // these values based on the physical mounting of your webcam.
         double[] poseAdjust = new double[]{
-                0.0, // x offset (inches)
-                0.0, // y offset (forward/back)
-                0.0  // z offset (height)
+            0.0, // x offset (inches)
+            0.0, // y offset (forward/back)
+            0.0  // z offset (height)
         };
 
         // Initialize the webcam without specifying a viewport container.
         // The fourth parameter (view ID) is intentionally omitted to
         // prevent the OpenCvCameraException related to a non‑empty
         // container. VisionPortal manages its own view.
-        WEBCAM =
-                new Webcam(hardwareMap.get(WebcamName.class, "Webcam 1"),
+        WEBCAM = new Webcam(hardwareMap.get(WebcamName.class, "Webcam 1"),
                         resolution, poseAdjust);
-
-
-        WEBCAM.getVisionPortal().setProcessorEnabled(WEBCAM.getColorProcessor(), false);
-        WEBCAM.setAprilTagDecimation(1.0f);
-
 
         WEBCAM.getVisionPortal().setProcessorEnabled(WEBCAM.getColorProcessor(), false);
         WEBCAM.setAprilTagDecimation(1.0f);

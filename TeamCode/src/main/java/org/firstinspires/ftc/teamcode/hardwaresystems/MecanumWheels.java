@@ -380,21 +380,21 @@ public class MecanumWheels extends Wheels {
         drive(xPower, yPower, 0);
 
         int frontLeftTickPosition =
-                FRONT_LEFT_MOTOR.getCurrentPosition() + (int) (
-                        (sidewaysDistance - forwardDistance) * TICKS_PER_INCH
-                );
+            FRONT_LEFT_MOTOR.getCurrentPosition() + (int) (
+                (sidewaysDistance - forwardDistance) * TICKS_PER_INCH
+            );
         int frontRightTickPosition =
-                FRONT_RIGHT_MOTOR.getCurrentPosition() - (int) (
-                        (-sidewaysDistance + forwardDistance) * TICKS_PER_INCH
-                );
+            FRONT_RIGHT_MOTOR.getCurrentPosition() - (int) (
+                (-sidewaysDistance + forwardDistance) * TICKS_PER_INCH
+            );
         int backLeftTickPosition =
-                BACK_LEFT_MOTOR.getCurrentPosition() + (int) (
-                        (-sidewaysDistance - forwardDistance) * TICKS_PER_INCH
-                );
+            BACK_LEFT_MOTOR.getCurrentPosition() + (int) (
+                (-sidewaysDistance - forwardDistance) * TICKS_PER_INCH
+            );
         int backRightTickPosition =
-                BACK_RIGHT_MOTOR.getCurrentPosition() - (int) (
-                        (sidewaysDistance + forwardDistance) * TICKS_PER_INCH
-                );
+            BACK_RIGHT_MOTOR.getCurrentPosition() - (int) (
+                (sidewaysDistance + forwardDistance) * TICKS_PER_INCH
+            );
 
         FRONT_LEFT_MOTOR.setTargetPosition(frontLeftTickPosition);
         FRONT_RIGHT_MOTOR.setTargetPosition(frontRightTickPosition);

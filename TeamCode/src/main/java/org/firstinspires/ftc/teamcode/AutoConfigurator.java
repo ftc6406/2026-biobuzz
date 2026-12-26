@@ -97,8 +97,8 @@ public class AutoConfigurator extends OpMode {
         String[] values = fileString.split(SEPARATOR);
         try {
             return new AutoConfig(
-                    AllianceColor.valueOf(values[0]),
-                    AllianceSide.valueOf(values[1])
+                AllianceColor.valueOf(values[0]),
+                AllianceSide.valueOf(values[1])
             );
 
         } catch (IndexOutOfBoundsException exception) {
@@ -222,8 +222,8 @@ public class AutoConfigurator extends OpMode {
         private final AllianceSide ALLIANCE_SIDE;
 
         public AutoConfig(
-                AllianceColor allianceColor,
-                AllianceSide allianceSide
+            AllianceColor allianceColor,
+            AllianceSide allianceSide
         ) {
             this.ALLIANCE_COLOR = allianceColor;
             this.ALLIANCE_SIDE = allianceSide;

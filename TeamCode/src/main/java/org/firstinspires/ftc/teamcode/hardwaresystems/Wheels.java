@@ -121,7 +121,6 @@ public abstract class Wheels {
 
         public double getMaxMotorPower() {
             return maxMotorPower;
-
         }
 
         /**
@@ -140,13 +139,9 @@ public abstract class Wheels {
 
         @Override
         public boolean isValid() {
-            return (
-                    lateralWheelDistance > 0.0
-                            && longitudinalWheelDistance > 0.0
-                            && ticksPerInch > 0.0
-                            && maxMotorPower > 0.0
-                            && maxMotorPower <= 1.0
-            );
+            return lateralWheelDistance > 0.0 && longitudinalWheelDistance > 0.0
+                       && ticksPerInch > 0.0 && maxMotorPower > 0.0
+                       && maxMotorPower <= 1.0;
         }
 
         /**
@@ -312,8 +307,8 @@ public abstract class Wheels {
      *                         backward.
      */
     public abstract void driveDistance(
-            double sidewaysDistance,
-            double forwardDistance
+        double sidewaysDistance,
+        double forwardDistance
     );
 
     /**

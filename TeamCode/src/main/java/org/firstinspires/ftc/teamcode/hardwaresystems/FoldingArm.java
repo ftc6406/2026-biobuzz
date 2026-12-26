@@ -327,9 +327,9 @@ public class FoldingArm extends Arm {
             if (foldingDegreesMode) {
                 setFoldingRangeTicks(
                     (int) Math.round(minFoldingTicks * ticksPerDegree
-                                     / ticksPerFoldingDegree),
+                                         / ticksPerFoldingDegree),
                     (int) Math.round(maxFoldingPower * ticksPerDegree
-                                     / ticksPerFoldingDegree)
+                                         / ticksPerFoldingDegree)
                 );
             }
 
@@ -533,7 +533,7 @@ public class FoldingArm extends Arm {
      */
     public double getRotationDegrees() {
         return ROTATION_MOTOR.getCurrentPosition() / TICKS_PER_ROTATION_DEGREE
-               + INITIAL_ROTATION_ANGLE;
+                   + INITIAL_ROTATION_ANGLE;
     }
 
     /**
@@ -620,7 +620,7 @@ public class FoldingArm extends Arm {
      */
     public double getFoldingDegrees() {
         return FOLDING_MOTOR.getCurrentPosition() / TICKS_PER_FOLDING_DEGREE
-               + INITIAL_FOLDING_ANGLE;
+                   + INITIAL_FOLDING_ANGLE;
     }
 
     /**

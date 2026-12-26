@@ -111,7 +111,7 @@ public class DriverMode extends CustomLinearOp {
      * the raw inputs each loop to cancel out any joystick drift.
      */
     private void calibrateOffsets() {
-        telemetry.addLine("Calibrating controls... release sticks/triggers.");
+        telemetry.addLine("Calibrating controls ... release sticks/triggers.");
         telemetry.update();
         long sampleEnd = System.currentTimeMillis() + 500; // sample for 0.5 s
         double verticalSum = 0.0;

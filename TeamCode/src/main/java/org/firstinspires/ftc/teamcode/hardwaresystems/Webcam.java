@@ -49,6 +49,7 @@ public class Webcam {
      * Used by localization or pose-estimation code outside this class.
      */
     private double[] poseAdjust;
+
     /**
      * Construct a webcam wrapper with default pose offset (0,0,0). This version
      * does not use a custom preview container. VisionPortal will handle the
@@ -228,7 +229,7 @@ public class Webcam {
                 continue;
             }
             AprilTagSingleDetection singleDet =
-                    (AprilTagSingleDetection) detection;
+                (AprilTagSingleDetection) detection;
 
             if (singleDet.ftcPose == null || singleDet.center == null) {
                 continue;
@@ -261,6 +262,7 @@ public class Webcam {
                 best = singleDet;
             }
         }
+
         return best;
     }
 
