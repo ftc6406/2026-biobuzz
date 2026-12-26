@@ -40,6 +40,7 @@ public class DriverMode extends CustomLinearOp {
      * drift.
      */
     private static final double JOY_STICK_DEADBAND = 0.07;
+
     /**
      * Measured resting offsets for the driver controls. These values are
      * sampled during the init phase (before the match begins) while the driver
@@ -177,7 +178,7 @@ public class DriverMode extends CustomLinearOp {
         // Strafing (horizontal) comes from the triggers: right trigger (ZR)
         // minus left trigger (ZL). Subtract horizontalOffset measured during
         // init. Positive values strafe left, negative values strafe right.
-        double rawHorizontal = gamepad1.right_trigger - gamepad1.left_trigger;
+        double rawHorizontal = gamepad1.left_trigger - gamepad1.right_trigger;
         double correctedHorizontal = rawHorizontal - horizontalOffset;
 
         double rawVertical = gamepad1.right_stick_y;
@@ -192,10 +193,10 @@ public class DriverMode extends CustomLinearOp {
         // Apply deadband to each input to eliminate small stick drift and
         // unintended motion.
         // Scale the inputs by the driving sensitivity.
-        double horizontal =
-                applyDeadband(correctedHorizontal) * DRIVING_SENSITIVITY;
-        double vertical =
-                applyDeadband(correctedVertical) * DRIVING_SENSITIVITY;
+        double horizontal = applyDeadband(correctedHorizontal)
+                            * DRIVING_SENSITIVITY;
+        double vertical = applyDeadband(correctedVertical)
+                          * DRIVING_SENSITIVITY;
         double pivot = applyDeadband(correctedPivot) * DRIVING_SENSITIVITY;
 
         // It is unlikely to cause issues, but for safety, clamp each value.
@@ -222,27 +223,27 @@ public class DriverMode extends CustomLinearOp {
     public void runOpMode() {
         super.runOpMode();
 
-        //        if (cameraStreamEnabled) {
-        //            FtcDashboard.getInstance().startCameraStream(WEBCAM
-        //            .getVisionPortal(), 0);
-        //
-        //        }
-        //
-        //        boolean toggleBtn = gamepad2.dpad_up;
-        //
-        //        if (toggleBtn && !lastToggleBtn) {
-        //            cameraStreamEnabled = !cameraStreamEnabled;
-        //
-        //            if (cameraStreamEnabled) {
-        //                FtcDashboard.getInstance().startCameraStream(WEBCAM
-        //                .getVisionPortal(), 0);
-        //
-        //            } else {
-        //                FtcDashboard.getInstance().stopCameraStream();
-        //
-        //            }
-        //
-        //        }
+//        if (cameraStreamEnabled) {
+//            FtcDashboard.getInstance().startCameraStream(WEBCAM
+//            .getVisionPortal(), 0);
+//
+//        }
+//
+//        boolean toggleBtn = gamepad2.dpad_up;
+//
+//        if (toggleBtn && !lastToggleBtn) {
+//            cameraStreamEnabled = !cameraStreamEnabled;
+//
+//            if (cameraStreamEnabled) {
+//                FtcDashboard.getInstance().startCameraStream(WEBCAM
+//                .getVisionPortal(), 0);
+//
+//            } else {
+//                FtcDashboard.getInstance().stopCameraStream();
+//
+//            }
+//
+//        }
 
         //        lastToggleBtn = toggleBtn;
 
