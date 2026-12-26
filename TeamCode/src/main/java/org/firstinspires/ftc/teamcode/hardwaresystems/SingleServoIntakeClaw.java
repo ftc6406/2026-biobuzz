@@ -117,10 +117,9 @@ public class SingleServoIntakeClaw extends Claw {
          */
         @Override
         public boolean isValid() {
-            return super.isValid()
-                   && intakeServo != null
-                   && 0.0 < intakePower && intakePower <= 1.0
-                   && 0.0 < ejectPower && ejectPower <= 1.0;
+            return super.isValid() && intakeServo != null && 0.0 < intakePower
+                       && intakePower <= 1.0 && 0.0 < ejectPower
+                       && ejectPower <= 1.0;
         }
 
         /**
