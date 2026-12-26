@@ -138,11 +138,9 @@ public class MecanumWheels extends Wheels {
 
         @Override
         public boolean isValid() {
-            return super.isValid()
-                   && frontLeftMotor != null
-                   && frontRightMotor != null
-                   && backLeftMotor != null
-                   && backRightMotor != null;
+            return super.isValid() && frontLeftMotor != null
+                       && frontRightMotor != null && backLeftMotor != null
+                       && backRightMotor != null;
         }
 
         /**
@@ -190,7 +188,7 @@ public class MecanumWheels extends Wheels {
 
         if (!builder.isValid()) {
             throw new IllegalArgumentException(
-                "MecanumWheels builder is invalid");
+                "MecanumWheels builder is " + "invalid");
         }
 
         FRONT_LEFT_MOTOR = builder.frontLeftMotor;
@@ -274,14 +272,8 @@ public class MecanumWheels extends Wheels {
         // For example, a power set of [-0.8, 0.2, 0.5, 0.4] should be scaled
         // by 0.8, not 0.5.
         double maxMagnitude = Math.max(
-            Math.max(
-                Math.abs(frontLeftPower),
-                Math.abs(frontRightPower)
-            ),
-            Math.max(
-                Math.abs(backLeftPower),
-                Math.abs(backRightPower)
-            )
+            Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower)),
+            Math.max(Math.abs(backLeftPower), Math.abs(backRightPower))
         );
         if (maxMagnitude > MAX_MOTOR_POWER) {
             frontLeftPower /= maxMagnitude;
@@ -368,9 +360,7 @@ public class MecanumWheels extends Wheels {
         // The diameter of the circle that the wheels make when rotating 360
         // degrees.
         double diameter = Math.sqrt(
-            Math.pow(LATERAL_DISTANCE, 2)
-            + Math.pow(LONGITUDINAL_DISTANCE, 2)
-        );
+            Math.pow(LATERAL_DISTANCE, 2) + Math.pow(LONGITUDINAL_DISTANCE, 2));
         double circumference = diameter * Math.PI;
 
         // How far the wheels have to move.
@@ -379,22 +369,18 @@ public class MecanumWheels extends Wheels {
 
         // Left wheels
         FRONT_LEFT_MOTOR.setTargetPosition(
-            FRONT_LEFT_MOTOR.getCurrentPosition() - ticks
-        );
+            FRONT_LEFT_MOTOR.getCurrentPosition() - ticks);
         FRONT_LEFT_MOTOR.setPower(-MAX_MOTOR_POWER);
         BACK_LEFT_MOTOR.setTargetPosition(
-            BACK_LEFT_MOTOR.getCurrentPosition() - ticks
-        );
+            BACK_LEFT_MOTOR.getCurrentPosition() - ticks);
         BACK_LEFT_MOTOR.setPower(-MAX_MOTOR_POWER);
 
         // Right wheels
         FRONT_RIGHT_MOTOR.setTargetPosition(
-            FRONT_RIGHT_MOTOR.getCurrentPosition() + ticks
-        );
+            FRONT_RIGHT_MOTOR.getCurrentPosition() + ticks);
         FRONT_RIGHT_MOTOR.setPower(MAX_MOTOR_POWER);
         BACK_RIGHT_MOTOR.setTargetPosition(
-            BACK_RIGHT_MOTOR.getCurrentPosition() + ticks
-        );
+            BACK_RIGHT_MOTOR.getCurrentPosition() + ticks);
         BACK_RIGHT_MOTOR.setPower(MAX_MOTOR_POWER);
 
         for (DcMotor motor : MOTORS) {

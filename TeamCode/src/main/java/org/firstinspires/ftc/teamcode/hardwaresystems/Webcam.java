@@ -6,6 +6,7 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import org.firstinspires.ftc.vision.opencv.ImageRegion;
 import org.firstinspires.ftc.vision.opencv.PredominantColorProcessor;
 import org.opencv.core.Scalar;
@@ -95,7 +96,6 @@ public class Webcam {
      * Store camera resolution so other code can compute pixel error.
      */
     private final int[] RESOLUTION;
-
     /**
      * VisionPortal used to communicate with the webcam and run vision
      * processors.
@@ -109,7 +109,6 @@ public class Webcam {
      * Processor that finds the predominant color in a region of interest.
      */
     private final PredominantColorProcessor COLOR_PROCESSOR;
-
     /**
      * Alliance or team color you want to remember for this webcam (used by your
      * code).
@@ -182,27 +181,33 @@ public class Webcam {
 
         // Create a predominant color processor with a center ROI and a set
         // of swatches.
-        COLOR_PROCESSOR = new PredominantColorProcessor.Builder()
-            .setRoi(ImageRegion.asUnityCenterCoordinates(-0.5, 0.5, 0.5, -0.5))
-            .setSwatches(
+        COLOR_PROCESSOR =
+            new PredominantColorProcessor.Builder().setRoi(ImageRegion.asUnityCenterCoordinates(
+                -0.5,
+                0.5,
+                0.5,
+                -0.5
+            )).setSwatches(
                 PredominantColorProcessor.Swatch.RED,
                 PredominantColorProcessor.Swatch.BLUE,
                 PredominantColorProcessor.Swatch.YELLOW,
                 PredominantColorProcessor.Swatch.BLACK,
                 PredominantColorProcessor.Swatch.WHITE
-            )
-            .build();
+            ).build();
 
         // Build the VisionPortal using the Builder pattern.
         // It owns the USB camera and runs the color and AprilTag processors.
         // autoStopLiveView means the RC preview pauses when no processors
         // are enabled.
-        VisionPortal.Builder builder = new VisionPortal.Builder()
-            .addProcessor(COLOR_PROCESSOR)
-            .addProcessor(APRIL_TAG_PROCESSOR)
-            .setCamera(webcamName)
-            .setCameraResolution(new Size(resolution[0], resolution[1]))
-            .setAutoStopLiveView(true);
+        VisionPortal.Builder builder =
+            new VisionPortal.Builder().addProcessor(COLOR_PROCESSOR)
+                                      .addProcessor(APRIL_TAG_PROCESSOR)
+                                      .setCamera(webcamName)
+                                      .setCameraResolution(new Size(
+                                          resolution[0],
+                                          resolution[1]
+                                      ))
+                                      .setAutoStopLiveView(true);
 
         // Create the VisionPortal instance.
         VISION_PORTAL = builder.build();
@@ -270,41 +275,40 @@ public class Webcam {
     }
 
     /**
-     * Pick "best" detection out of the given alliance IDs. Favors detections
-     * closer to the center of the camera and detections with a shorter
-     * distance. If that fails, judge the best detection based on pixel error.
+     * Pick a matching AprilTag, favoring the camera center and shorter range.
+     * Never fall back to the opposing alliance or a tag without a valid pose.
      *
      * @param detections  The AprilTags that have been detected.
      * @param aprilTagIds The AprilTag IDs to detect.
-     * @return The AprilTag that best fits matches.
+     * @return The best matching AprilTag, or null if none is available.
      */
-    private AprilTagDetection pickBestDetection(
+    public AprilTagSingleDetection pickBestDetection(
         List<AprilTagDetection> detections,
         int[] aprilTagIds
     ) {
-        if (detections == null || detections.isEmpty()) {
+        if (detections == null || aprilTagIds == null) {
             return null;
         }
 
-        // Need frame width for pixel scoring; fall back safely if webcam is
-        // null.
-        double frameWidth = RESOLUTION[0];
-        double halfWidth = frameWidth / 2.0;
-
-        AprilTagDetection best = null;
+        double halfWidth = RESOLUTION[0] / 2.0;
+        AprilTagSingleDetection best = null;
         double bestScore = Double.NEGATIVE_INFINITY;
 
-        //
         for (AprilTagDetection detection : detections) {
-            if (detection == null
-                || detection.ftcPose == null
-                || detection.center == null) {
+            // SDK 12 separates individual tags from tag clusters.
+            if (!(detection instanceof AprilTagSingleDetection)) {
+                continue;
+            }
+            AprilTagSingleDetection singleDet =
+                (AprilTagSingleDetection) detection;
+
+            if (singleDet.ftcPose == null || singleDet.center == null) {
                 continue;
             }
 
             boolean idMatch = false;
             for (int id : aprilTagIds) {
-                if (detection.id == id) {
+                if (singleDet.id == id) {
                     idMatch = true;
                     break;
                 }
@@ -313,34 +317,21 @@ public class Webcam {
                 continue;
             }
 
-            // Prefer detections closest to camera center, then closer range.
-            double pixelError = Math.abs(detection.center.x - halfWidth);
-            double range = detection.ftcPose.range * 0.0254; // inches -> meters
-
-            // Higher score is better: small pixel error dominates.
-            double score = -pixelError - (25.0 * range);
-
-            if (score > bestScore) {
-                bestScore = score;
-                best = detection;
-            }
-        }
-
-        if (best != null) {
-            return best;
-        }
-
-        // Fallback: choose the smallest pixel error among all detections
-        for (AprilTagDetection detection : detections) {
-            if (detection == null || detection.center == null) {
+            double range = singleDet.ftcPose.range;
+            if (!Double.isFinite(range) || range <= 0 || !Double.isFinite(
+                singleDet.center.x)) {
                 continue;
             }
-            double score = -Math.abs(detection.center.x - halfWidth);
+
+            // Same pixel/range scoring approach as last season.
+            double pixelError = Math.abs(singleDet.center.x - halfWidth);
+            double score = -pixelError - (25.0 * range * 0.0254);
             if (score > bestScore) {
                 bestScore = score;
-                best = detection;
+                best = singleDet;
             }
         }
+
         return best;
     }
 
