@@ -419,9 +419,9 @@ public class DriverMode extends CustomLinearOp {
             }
 
             // Predict if the ball will land too far or near.
-            if (target.ftcPose.y > 42) {
+            if (target.ftcPose.y > 36) {
                 telemetry.addLine("Too far!");
-            } else if (target.ftcPose.y > 30) {
+            } else if (target.ftcPose.y > 24) {
                 telemetry.addLine("Hit!");
             } else {
                 telemetry.addLine("Too close!");
