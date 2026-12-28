@@ -122,8 +122,10 @@ public class DriverMode extends CustomLinearOp {
         int samples;
 
         for (
-                samples = 0; !isStarted() && !isStopRequested() &&
-                System.currentTimeMillis() < sampleEnd; samples++
+            samples = 0;
+            !isStarted() && !isStopRequested()
+                && System.currentTimeMillis() < sampleEnd;
+            samples++
         ) {
             // Sample the raw inputs using the same axes used in runLoop.
             // Use the original driving directions: right stick Y, left minus
@@ -152,8 +154,13 @@ public class DriverMode extends CustomLinearOp {
             pivotOffset = 0;
         }
 
-        telemetry.addData("Control offsets", "V=%.2f H=%.2f P=%.2f",
-                verticalOffset, horizontalOffset, pivotOffset);
+        telemetry.addData(
+            "Control offsets",
+            "V=%.2f H=%.2f P=%.2f",
+            verticalOffset,
+            horizontalOffset,
+            pivotOffset
+        );
 
         telemetry.update();
 
@@ -193,10 +200,10 @@ public class DriverMode extends CustomLinearOp {
         // Apply deadband to each input to eliminate small stick drift and
         // unintended motion.
         // Scale the inputs by the driving sensitivity.
-        double horizontal = applyDeadband(correctedHorizontal)
-                            * DRIVING_SENSITIVITY;
-        double vertical = applyDeadband(correctedVertical)
-                          * DRIVING_SENSITIVITY;
+        double horizontal =
+            applyDeadband(correctedHorizontal) * DRIVING_SENSITIVITY;
+        double vertical =
+            applyDeadband(correctedVertical) * DRIVING_SENSITIVITY;
         double pivot = applyDeadband(correctedPivot) * DRIVING_SENSITIVITY;
 
         // It is unlikely to cause issues, but for safety, clamp each value.
@@ -209,12 +216,27 @@ public class DriverMode extends CustomLinearOp {
          * computed motor powers. This aids in
          * diagnosing drift or inversion issues when testing on the field.
          */
-        telemetry.addData("Horizontal/corrected/raw", "%5.2f/%5.2f/%5.2f",
-                horizontal, correctedHorizontal, rawHorizontal);
-        telemetry.addData("Vertical/corrected/raw", "%5.2f/%5.2f/%5.2f",
-                vertical, correctedVertical, rawVertical);
-        telemetry.addData("Pivot/corrected/raw", "%5.2f/%5.2f/%5.2f", pivot,
-                correctedPivot, rawPivot);
+        telemetry.addData(
+            "Horizontal/corrected/raw",
+            "%5.2f/%5.2f/%5.2f",
+            horizontal,
+            correctedHorizontal,
+            rawHorizontal
+        );
+        telemetry.addData(
+            "Vertical/corrected/raw",
+            "%5.2f/%5.2f/%5.2f",
+            vertical,
+            correctedVertical,
+            rawVertical
+        );
+        telemetry.addData(
+            "Pivot/corrected/raw",
+            "%5.2f/%5.2f/%5.2f",
+            pivot,
+            correctedPivot,
+            rawPivot
+        );
 
         return new ControlInput(horizontal, vertical, pivot);
     }
@@ -223,27 +245,27 @@ public class DriverMode extends CustomLinearOp {
     public void runOpMode() {
         super.runOpMode();
 
-//        if (cameraStreamEnabled) {
-//            FtcDashboard.getInstance().startCameraStream(WEBCAM
-//            .getVisionPortal(), 0);
-//
-//        }
-//
-//        boolean toggleBtn = gamepad2.dpad_up;
-//
-//        if (toggleBtn && !lastToggleBtn) {
-//            cameraStreamEnabled = !cameraStreamEnabled;
-//
-//            if (cameraStreamEnabled) {
-//                FtcDashboard.getInstance().startCameraStream(WEBCAM
-//                .getVisionPortal(), 0);
-//
-//            } else {
-//                FtcDashboard.getInstance().stopCameraStream();
-//
-//            }
-//
-//        }
+        //        if (cameraStreamEnabled) {
+        //            FtcDashboard.getInstance().startCameraStream(WEBCAM
+        //            .getVisionPortal(), 0);
+        //
+        //        }
+        //
+        //        boolean toggleBtn = gamepad2.dpad_up;
+        //
+        //        if (toggleBtn && !lastToggleBtn) {
+        //            cameraStreamEnabled = !cameraStreamEnabled;
+        //
+        //            if (cameraStreamEnabled) {
+        //                FtcDashboard.getInstance().startCameraStream(WEBCAM
+        //                .getVisionPortal(), 0);
+        //
+        //            } else {
+        //                FtcDashboard.getInstance().stopCameraStream();
+        //
+        //            }
+        //
+        //        }
 
         //        lastToggleBtn = toggleBtn;
 
@@ -290,9 +312,9 @@ public class DriverMode extends CustomLinearOp {
          * lingering motion from previous commands.
          */
         telemetry.addLine(
-                "Horizontal: " + controlInput.horizontal + ", " + "Vertical: " +
-                        controlInput.vertical + ", " + "Pivot: " +
-                        controlInput.pivot);
+            "Horizontal: " + controlInput.horizontal + ", " + "Vertical: "
+                + controlInput.vertical + ", " + "Pivot: "
+                + controlInput.pivot);
 
         // telemetry.addLine(WHEELS.toString());
 
@@ -301,8 +323,10 @@ public class DriverMode extends CustomLinearOp {
         /* Launcher controls */
         launcherMotor.setPower(launcherPower);
         telemetry.addData("Launcher Power", launcherPower);
-        telemetry.addData("Launcher Encoder",
-                launcherMotor.getCurrentPosition());
+        telemetry.addData(
+            "Launcher Encoder",
+            launcherMotor.getCurrentPosition()
+        );
 
         // Take in balls.
         if (gamepad2.dpad_up) {
@@ -323,20 +347,28 @@ public class DriverMode extends CustomLinearOp {
         }
 
         /* Wheel controls */
-        if (controlInput.vertical == 0.0 && controlInput.horizontal == 0.0 &&
-                controlInput.pivot == 0.0) {
+        if (controlInput.vertical == 0.0 && controlInput.horizontal == 0.0
+                && controlInput.pivot == 0.0) {
             if (WHEELS != null) {
                 WHEELS.drive(0);
 
             } else if (MECANUM_DRIVE != null) {
                 // For RoadRunner fallback, send zero drive powers.
-                MECANUM_DRIVE.setDrivePowers(new PoseVelocity2d(new Vector2d(0, 0), 0));
+                MECANUM_DRIVE.setDrivePowers(new PoseVelocity2d(
+                    new Vector2d(
+                    0,
+                    0
+                ), 0
+                ));
             }
 
         } else {
             if (WHEELS != null) {
-                WHEELS.drive(controlInput.horizontal, controlInput.vertical,
-                        controlInput.pivot);
+                WHEELS.drive(
+                    controlInput.horizontal,
+                    controlInput.vertical,
+                    controlInput.pivot
+                );
 
             } else if (MECANUM_DRIVE != null) {
                 /*
@@ -345,24 +377,39 @@ public class DriverMode extends CustomLinearOp {
                  * Note that vertical controls forward/backward; horizontal
                  * controls strafe; pivot controls rotation.
                  */
-                PoseVelocity2d velocity =
-                        new PoseVelocity2d(new Vector2d(controlInput.horizontal, controlInput.vertical), controlInput.pivot);
+                PoseVelocity2d velocity = new PoseVelocity2d(
+                    new Vector2d(
+                        controlInput.horizontal,
+                        controlInput.vertical
+                    ),
+                    controlInput.pivot
+                );
 
                 MECANUM_DRIVE.setDrivePowers(velocity);
             }
         }
 
         /* Search for AprilTags. */
-        final int[] RED_IDS = {30, 31, 32, 33, 34, 35, 36, 37};
-        final int[] BLUE_IDS = {38, 39, 40, 41, 42, 43, 44, 45};
         List<AprilTagDetection> detections = WEBCAM.getAprilTagDetections();
         AprilTagSingleDetection target = WEBCAM.pickBestDetection(
-                detections, AUTO_CONFIG.getAllianceColor() ==
-                        AutoConfigurator.AllianceColor.RED ? RED_APRILTAG_IDS
-                        : BLUE_APRILTAG_IDS
+            detections,
+            AUTO_CONFIG.getAllianceColor() == AutoConfigurator.AllianceColor.RED
+            ? RED_APRILTAG_IDS
+            : BLUE_APRILTAG_IDS
         );
-        if (target != null) {
-            telemetry.addData("Target ID", target.id);
+        telemetry.addLine();
+        if (target == null) {
+            telemetry.addLine("No AprilTags detected.");
+
+        } else {
+            telemetry.addData("Target ID", "%d", target.id);
+            telemetry.addData(
+                "AprilTag pose",
+                "%f, %f, %f in",
+                target.ftcPose.x,
+                target.ftcPose.y,
+                target.ftcPose.z
+            );
 
             // Predict if the ball will land too left or right.
             if (target.ftcPose.x > 8) {
