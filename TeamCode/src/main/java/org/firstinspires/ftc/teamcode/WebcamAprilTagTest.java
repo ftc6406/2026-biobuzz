@@ -11,6 +11,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Camera-only BIOBUZZ test adapted from last season's DECODE test. No
@@ -18,8 +19,10 @@ import java.util.List;
  */
 @TeleOp(name = "WebcamAprilTagTest", group = "Test")
 public class WebcamAprilTagTest extends LinearOpMode {
-    private static final int[] RED_IDS = {30, 31, 32, 33, 34, 35, 36, 37};
-    private static final int[] BLUE_IDS = {38, 39, 40, 41, 42, 43, 44, 45};
+    private static final Set<Integer> RED_IDS =
+        Set.of(30, 31, 32, 33, 34, 35, 36, 37);
+    private static final Set<Integer> BLUE_IDS =
+        Set.of(38, 39, 40, 41, 42, 43, 44, 45);
     private Webcam webcam;
     private AllianceColor allianceColor = AllianceColor.RED;
 
@@ -34,8 +37,8 @@ public class WebcamAprilTagTest extends LinearOpMode {
             );
 
             // Only run the AprilTag processor during this test.
-            webcam.getVisionPortal().setProcessorEnabled(
-                webcam.getColorProcessor(), false);
+            webcam.getVisionPortal()
+                  .setProcessorEnabled(webcam.getColorProcessor(), false);
             webcam.setAprilTagDecimation(1.0f);
 
             // Read detections during INIT without moving the robot.
@@ -97,8 +100,10 @@ public class WebcamAprilTagTest extends LinearOpMode {
 
             if (det.center != null) {
                 telemetry.addData(
-                    "Center", "%.0f, %.0f px",
-                    det.center.x, det.center.y
+                    "Center",
+                    "%.0f, %.0f px",
+                    det.center.x,
+                    det.center.y
                 );
             }
 
@@ -107,13 +112,16 @@ public class WebcamAprilTagTest extends LinearOpMode {
                 telemetry.addData(
                     "XYZ",
                     "%.1f, %.1f, %.1f in",
-                    det.ftcPose.x, det.ftcPose.y, det.ftcPose.z
+                    det.ftcPose.x,
+                    det.ftcPose.y,
+                    det.ftcPose.z
                 );
                 telemetry.addData("Range", "%.1f in", det.ftcPose.range);
                 telemetry.addData(
                     "Bearing / yaw",
                     "%.1f / %.1f deg",
-                    det.ftcPose.bearing, det.ftcPose.yaw
+                    det.ftcPose.bearing,
+                    det.ftcPose.yaw
                 );
                 telemetry.addData(
                     "Elevation",
