@@ -10,6 +10,7 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.hardwaresystems.MecanumWheels;
 import org.firstinspires.ftc.teamcode.hardwaresystems.Webcam;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.List;
 
@@ -22,46 +23,40 @@ public class AprilTagTest extends LinearOpMode {
     private void printAllAprilTags() {
         // Step through the list of detections and display info for each one.
         for (AprilTagDetection detection : WEBCAM.getAprilTagDetections()) {
-            if (detection.metadata != null) {
+            AprilTagSingleDetection target;
+            if (detection instanceof AprilTagSingleDetection) {
+                target = (AprilTagSingleDetection) detection;
+            } else {
+                continue;
+            }
+
+            if (target.ftcPose != null) {
                 telemetry.addLine(String.format(
                     "\n==== (ID %d) %s",
-                    detection.id,
-                    detection.metadata.name
+                    target.id,
+                    target.metadata.name
                 ));
-                telemetry.addLine(
-                    String.format(
-                        "XYZ %6.1f %6.1f %6.1f  (inch)",
-                        detection.ftcPose.x,
-                        detection.ftcPose.y,
-                        detection.ftcPose.z
-                    )
-                );
-                telemetry.addLine(
-                    String.format(
-                        "PRY %6.1f %6.1f %6.1f  (deg)",
-                        detection.ftcPose.pitch,
-                        detection.ftcPose.roll,
-                        detection.ftcPose.yaw
-                    )
-                );
-                telemetry.addLine(
-                    String.format(
-                        "RBE %6.1f %6.1f %6.1f  (inch, deg, deg)",
-                        detection.ftcPose.range,
-                        detection.ftcPose.bearing,
-                        detection.ftcPose.elevation
-                    )
-                );
+                telemetry.addLine(String.format(
+                    "XYZ %6.1f %6.1f %6.1f  (inch)",
+                    detection.ftcPose.x,
+                    detection.ftcPose.y,
+                    detection.ftcPose.z
+                ));
+                telemetry.addLine(String.format(
+                    "PRY %6.1f %6.1f %6.1f  (deg)",
+                    detection.ftcPose.pitch,
+                    detection.ftcPose.roll,
+                    detection.ftcPose.yaw
+                ));
+                telemetry.addLine(String.format(
+                    "RBE %6.1f %6.1f %6.1f  (inch, deg, deg)",
+                    detection.ftcPose.range,
+                    detection.ftcPose.bearing,
+                    detection.ftcPose.elevation
+                ));
 
             } else {
-                telemetry.addLine(String.format(
-                    "\n==== (ID %d) Unknown",
-                    detection.id
-                ));
-                telemetry.addLine(String.format(
-                    "Center %6.0f %6.0f  (pixels)", detection.center.x,
-                    detection.center.y
-                ));
+                telemetry.addLine("ID recognized; pose unavailable");
             }
         }   // end for() loop
     }
@@ -69,8 +64,14 @@ public class AprilTagTest extends LinearOpMode {
     private void driveToTargetAprilTag(int targetId) {
         // Step through the list of detections and find the target AprilTag
         for (AprilTagDetection detection : WEBCAM.getAprilTagDetections()) {
-            if (detection.metadata != null
-                && detection.metadata.id == targetId) {
+            AprilTagSingleDetection target;
+            if (detection instanceof AprilTagSingleDetection) {
+                target = (AprilTagSingleDetection) detection;
+            } else {
+                continue;
+            }
+
+            if (target.ftcPose != null && target.id == targetId) {
                 WHEELS.drive(1);
 
             } else {
@@ -92,37 +93,19 @@ public class AprilTagTest extends LinearOpMode {
         DcMotor backLeftMotor;
         DcMotor backRightMotor;
         try {
-            frontLeftMotor = pickMotor(
-                "frontLeftWheel",
-                "frontLeft",
-                "lf",
-                "leftFront"
-            );
-            frontRightMotor = pickMotor(
-                "frontRightWheel",
-                "frontRight",
-                "rf",
-                "rightFront"
-            );
-            backLeftMotor = pickMotor(
-                "backLeftWheel",
-                "backLeft",
-                "lb",
-                "leftBack"
-            );
-            backRightMotor = pickMotor(
-                "backRightWheel",
-                "backRight",
-                "rb",
-                "rightBack"
-            );
+            frontLeftMotor =
+                pickMotor("frontLeftWheel", "frontLeft", "lf", "leftFront");
+            frontRightMotor =
+                pickMotor("frontRightWheel", "frontRight", "rf", "rightFront");
+            backLeftMotor =
+                pickMotor("backLeftWheel", "backLeft", "lb", "leftBack");
+            backRightMotor =
+                pickMotor("backRightWheel", "backRight", "rb", "rightBack");
 
         } catch (IllegalArgumentException e) {
-            telemetry.addLine(
-                "ERROR: Unable to find one or more drive motors. "
-                + "Check that the motor names in initWheels() match your "
-                + "robot configuration."
-            );
+            telemetry.addLine("ERROR: Unable to find one or more drive motors. "
+                                  + "Check that the motor names in initWheels"
+                                  + "() match your " + "robot configuration.");
             telemetry.addLine(e.getMessage());
             telemetry.update();
             return;
@@ -131,8 +114,9 @@ public class AprilTagTest extends LinearOpMode {
         // Approximately measured from the CAD model in inches
         double wheelCircumference = 4.0 * Math.PI;
         double gearRatio = 1.0;
-        double ticksPerInch = frontLeftMotor.getMotorType().getTicksPerRev()
-                              * gearRatio / wheelCircumference;
+        double ticksPerInch =
+            frontLeftMotor.getMotorType().getTicksPerRev() * gearRatio
+                / wheelCircumference;
 
         WHEELS = new MecanumWheels.Builder().setFrontLeftMotor(frontLeftMotor)
                                             .setFrontRightMotor(frontRightMotor)
@@ -165,8 +149,7 @@ public class AprilTagTest extends LinearOpMode {
         }
         throw new IllegalArgumentException(
             "Unable to find a hardware device with names "
-            + java.util.Arrays.toString(candidates)
-        );
+                + java.util.Arrays.toString(candidates));
     }
 
     @Override
@@ -184,15 +167,15 @@ public class AprilTagTest extends LinearOpMode {
         int targetId = 16;
 
         while (opModeIsActive()) {
-            List<AprilTagDetection> currentDetections = WEBCAM.getAprilTag()
-                                                              .getDetections();
+            List<AprilTagDetection> currentDetections =
+                WEBCAM.getAprilTag().getDetections();
             telemetry.addData("# AprilTags Detected", currentDetections.size());
 
             driveToTargetAprilTag(targetId);
 
             // Add "key" information to telemetry
-            telemetry.addLine("\nkey:\nXYZ = X (Right), Y (Forward), Z (Up) "
-                              + "dist.");
+            telemetry.addLine(
+                "\nkey:\nXYZ = X (Right), Y (Forward), Z (Up) " + "dist.");
             telemetry.addLine("PRY = Pitch, Roll & Yaw (XYZ Rotation)");
             telemetry.addLine("RBE = Range, Bearing & Elevation");
 
