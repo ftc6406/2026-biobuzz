@@ -30,7 +30,7 @@ public class Auto extends CustomLinearOp {
 
         // Drive sideways until an AprilTag is found.
         final double DRIVE_POWER = 0.5;
-        WHEELS.drive(-DRIVE_POWER, 0, 0);
+        WHEELS.drive(DRIVE_POWER, 0, 0);
         elapsedTime.reset();
         boolean aprilTagFound = false;
         while (!aprilTagFound) {
@@ -59,7 +59,7 @@ public class Auto extends CustomLinearOp {
         double driveTime = elapsedTime.milliseconds();
 
         // Drive back.
-        WHEELS.drive(DRIVE_POWER, 0, 0);
+        WHEELS.drive(-DRIVE_POWER, 0, 0);
         sleep((long) driveTime);
 
         // Drive forward.
