@@ -97,7 +97,6 @@ public class Webcam {
      * Store camera resolution so other code can compute pixel error.
      */
     private final int[] RESOLUTION;
-
     /**
      * VisionPortal used to communicate with the webcam and run vision
      * processors.
