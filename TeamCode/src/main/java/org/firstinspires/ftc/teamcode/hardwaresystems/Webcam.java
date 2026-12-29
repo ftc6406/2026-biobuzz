@@ -23,6 +23,79 @@ import java.util.List;
 @SuppressWarnings("unused")
 public class Webcam {
     /**
+     * Enum that holds HSV ranges for different colors used by the robot.
+     */
+    public enum Color {
+        /**
+         * Red to reddish-orange hues.
+         */
+        RED(new Scalar(0, 128, 64), new Scalar(10, 255, 255)),
+        /**
+         * Yellow-orange to yellow-green hues.
+         */
+        YELLOW(new Scalar(20, 128, 64), new Scalar(33, 255, 255)),
+        /**
+         * Green hues (present for completeness / future use).
+         */
+        GREEN(new Scalar(50, 128, 64), new Scalar(70, 255, 255)),
+        /**
+         * Teal to blue hues (used for blue alliance pixels).
+         */
+        BLUE(new Scalar(90, 128, 64), new Scalar(125, 255, 255)),
+        /**
+         * Magenta to red hues (used for purple-style elements). The hue range
+         * conceptually wraps around zero in HSV.
+         */
+        MAGENTA(new Scalar(-170, 128, 64), new Scalar(180, 255, 255));
+        /**
+         * Lower HSV bound for this color.
+         */
+        private final Scalar lowerBound;
+        /**
+         * Upper HSV bound for this color.
+         */
+        private final Scalar upperBound;
+
+        /**
+         * Constructor for each color with its lower and upper HSV bounds.
+         *
+         * @param lowerBound The lower HSV bound of the color.
+         * @param upperBound The upper HSV bound of the color.
+         */
+        Color(Scalar lowerBound, Scalar upperBound) {
+            this.lowerBound = lowerBound;
+            this.upperBound = upperBound;
+        }
+
+        /**
+         * Return the lower HSV bound for this color.
+         *
+         * @return The lower HSV bound for this color.
+         */
+        public Scalar getLowerBound() {
+            return lowerBound;
+        }
+
+        /**
+         * Return the upper HSV bound for this color.
+         *
+         * @return The upper HSV bound for this color.
+         */
+        public Scalar getUpperBound() {
+            return upperBound;
+        }
+
+        /**
+         * Return both bounds as a two-element array [lower, upper].
+         *
+         * @return Both bounds as a two-element array [lower, upper].
+         */
+        public Scalar[] getRange() {
+            return new Scalar[]{lowerBound, upperBound};
+        }
+    }
+
+    /**
      * Store camera resolution so other code can compute pixel error.
      */
     private final int[] RESOLUTION;
@@ -39,7 +112,6 @@ public class Webcam {
      * Processor that finds the predominant color in a region of interest.
      */
     private final PredominantColorProcessor COLOR_PROCESSOR;
-
     /**
      * Alliance or team color you want to remember for this webcam (used by your
      * code).
@@ -72,8 +144,11 @@ public class Webcam {
      * @param poseAdjust The adjustment for positioning of the camera relative
      *                   to the robot.
      */
-    public Webcam(WebcamName webcamName, int[] resolution,
-            double[] poseAdjust) {
+    public Webcam(
+        WebcamName webcamName,
+        int[] resolution,
+        double[] poseAdjust
+    ) {
         this(webcamName, resolution, poseAdjust, -1);
     }
 
@@ -89,8 +164,12 @@ public class Webcam {
      *                            relative to the robot.
      * @param cameraMonitorViewId The ID for the preview container.
      */
-    public Webcam(WebcamName webcamName, int[] resolution,
-            double[] poseAdjust, int cameraMonitorViewId) {
+    public Webcam(
+        WebcamName webcamName,
+        int[] resolution,
+        double[] poseAdjust,
+        int cameraMonitorViewId
+    ) {
         // Save pose adjustment values (reference is stored directly).
         this.poseAdjust = poseAdjust;
 
@@ -124,27 +203,33 @@ public class Webcam {
 
         // Create a predominant color processor with a center ROI and a set
         // of swatches.
-        COLOR_PROCESSOR = new PredominantColorProcessor.Builder()
-            .setRoi(ImageRegion.asUnityCenterCoordinates(-0.5, 0.5, 0.5, -0.5))
-            .setSwatches(
+        COLOR_PROCESSOR =
+            new PredominantColorProcessor.Builder().setRoi(ImageRegion.asUnityCenterCoordinates(
+                -0.5,
+                0.5,
+                0.5,
+                -0.5
+            )).setSwatches(
                 PredominantColorProcessor.Swatch.RED,
                 PredominantColorProcessor.Swatch.BLUE,
                 PredominantColorProcessor.Swatch.YELLOW,
                 PredominantColorProcessor.Swatch.BLACK,
                 PredominantColorProcessor.Swatch.WHITE
-            )
-            .build();
+            ).build();
 
         // Build the VisionPortal using the Builder pattern.
         // It owns the USB camera and runs the color and AprilTag processors.
         // autoStopLiveView means the RC preview pauses when no processors
         // are enabled.
-        VisionPortal.Builder builder = new VisionPortal.Builder()
-            .addProcessor(COLOR_PROCESSOR)
-            .addProcessor(APRIL_TAG_PROCESSOR)
-            .setCamera(webcamName)
-            .setCameraResolution(new Size(resolution[0], resolution[1]))
-            .setAutoStopLiveView(true);
+        VisionPortal.Builder builder =
+            new VisionPortal.Builder().addProcessor(COLOR_PROCESSOR)
+                                      .addProcessor(APRIL_TAG_PROCESSOR)
+                                      .setCamera(webcamName)
+                                      .setCameraResolution(new Size(
+                                          resolution[0],
+                                          resolution[1]
+                                      ))
+                                      .setAutoStopLiveView(true);
 
         // Create the VisionPortal instance.
         VISION_PORTAL = builder.build();
@@ -278,8 +363,8 @@ public class Webcam {
 
             // The range is measured in inches.
             double range = singleDet.ftcPose.range;
-            if (!Double.isFinite(range) || range <= 0 ||
-                    !Double.isFinite(singleDet.center.x)) {
+            if (!Double.isFinite(range) || range <= 0 || !Double.isFinite(
+                singleDet.center.x)) {
                 continue;
             }
 
@@ -337,78 +422,5 @@ public class Webcam {
      */
     public PredominantColorProcessor.Result getColorResult() {
         return COLOR_PROCESSOR.getAnalysis();
-    }
-
-    /**
-     * Enum that holds HSV ranges for different colors used by the robot.
-     */
-    public enum Color {
-        /**
-         * Red to reddish-orange hues.
-         */
-        RED(new Scalar(0, 128, 64), new Scalar(10, 255, 255)),
-        /**
-         * Yellow-orange to yellow-green hues.
-         */
-        YELLOW(new Scalar(20, 128, 64), new Scalar(33, 255, 255)),
-        /**
-         * Green hues (present for completeness / future use).
-         */
-        GREEN(new Scalar(50, 128, 64), new Scalar(70, 255, 255)),
-        /**
-         * Teal to blue hues (used for blue alliance pixels).
-         */
-        BLUE(new Scalar(90, 128, 64), new Scalar(125, 255, 255)),
-        /**
-         * Magenta to red hues (used for purple-style elements). The hue range
-         * conceptually wraps around zero in HSV.
-         */
-        MAGENTA(new Scalar(-170, 128, 64), new Scalar(180, 255, 255));
-        /**
-         * Lower HSV bound for this color.
-         */
-        private final Scalar lowerBound;
-        /**
-         * Upper HSV bound for this color.
-         */
-        private final Scalar upperBound;
-
-        /**
-         * Constructor for each color with its lower and upper HSV bounds.
-         *
-         * @param lowerBound The lower HSV bound of the color.
-         * @param upperBound The upper HSV bound of the color.
-         */
-        Color(Scalar lowerBound, Scalar upperBound) {
-            this.lowerBound = lowerBound;
-            this.upperBound = upperBound;
-        }
-
-        /**
-         * Return the lower HSV bound for this color.
-         *
-         * @return The lower HSV bound for this color.
-         */
-        public Scalar getLowerBound() {
-            return lowerBound;
-        }
-
-        /**
-         * Return the upper HSV bound for this color.
-         *
-         * @return The upper HSV bound for this color.
-         */
-        public Scalar getUpperBound() {
-            return upperBound;
-        }
-
-        /**
-         * Return both bounds as a two-element array [lower, upper].
-         *
-         * @return Both bounds as a two-element array [lower, upper].
-         */
-        public Scalar[] getRange() {
-            return new Scalar[]{lowerBound, upperBound};
-        }
     }
 }
