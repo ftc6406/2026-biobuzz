@@ -119,11 +119,10 @@ public class DoubleServoIntakeClaw extends Claw {
          */
         @Override
         public boolean isValid() {
-            return super.isValid()
-                   && leftIntakeServo != null
-                   && rightIntakeServo != null
-                   && 0.0 < intakePower && intakePower <= 1.0
-                   && 0.0 < ejectPower && ejectPower <= 1.0;
+            return super.isValid() && leftIntakeServo != null
+                       && rightIntakeServo != null && 0.0 < intakePower
+                       && intakePower <= 1.0 && 0.0 < ejectPower
+                       && ejectPower <= 1.0;
         }
 
         /**
@@ -237,7 +236,7 @@ public class DoubleServoIntakeClaw extends Claw {
 
         if (!builder.isValid()) {
             throw new IllegalArgumentException(
-                "DoubleServoIntakeClaw builder is invalid.");
+                "DoubleServoIntakeClaw builder" + " is invalid.");
         }
 
         LEFT_INTAKE_SERVO = builder.leftIntakeServo;
@@ -269,10 +268,7 @@ public class DoubleServoIntakeClaw extends Claw {
      * this {@link Claw}, i.e., the left and right intake servos}
      */
     public Set<CRServo> getCrServos() {
-        return new HashSet<>(Set.of(
-            LEFT_INTAKE_SERVO,
-            RIGHT_INTAKE_SERVO
-        ));
+        return new HashSet<>(Set.of(LEFT_INTAKE_SERVO, RIGHT_INTAKE_SERVO));
     }
 
     /**
@@ -314,10 +310,9 @@ public class DoubleServoIntakeClaw extends Claw {
      * {@code null}.
      */
     public boolean isIntakeActive() {
-        return LEFT_INTAKE_SERVO != null
-               && LEFT_INTAKE_SERVO.getPower() != 0
-               && RIGHT_INTAKE_SERVO != null
-               && RIGHT_INTAKE_SERVO.getPower() != 0;
+        return LEFT_INTAKE_SERVO != null && LEFT_INTAKE_SERVO.getPower() != 0
+                   && RIGHT_INTAKE_SERVO != null
+                   && RIGHT_INTAKE_SERVO.getPower() != 0;
     }
 
     /**

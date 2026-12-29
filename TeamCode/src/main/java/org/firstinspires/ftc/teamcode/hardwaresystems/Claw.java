@@ -239,8 +239,8 @@ public abstract class Claw {
         );
         // Rotate to the relative position.
         if (ROLL_SERVO != null) {
-            double targetPosition = ROLL_SERVO.getPosition()
-                                    + power * MAX_SERVO_INCREMENT;
+            double targetPosition =
+                ROLL_SERVO.getPosition() + power * MAX_SERVO_INCREMENT;
             ROLL_SERVO.setPosition(targetPosition);
         }
     }
@@ -296,8 +296,8 @@ public abstract class Claw {
         );
         // Rotate to the relative position.
         if (PITCH_SERVO != null) {
-            double targetPosition = PITCH_SERVO.getPosition()
-                                    + power * MAX_SERVO_INCREMENT;
+            double targetPosition =
+                PITCH_SERVO.getPosition() + power * MAX_SERVO_INCREMENT;
             PITCH_SERVO.setPosition(targetPosition);
         }
     }
@@ -352,8 +352,8 @@ public abstract class Claw {
         );
         // Rotate to the relative position.
         if (PITCH_SERVO != null) {
-            double targetPosition = YAW_SERVO.getPosition()
-                                    + power * MAX_SERVO_INCREMENT;
+            double targetPosition =
+                YAW_SERVO.getPosition() + power * MAX_SERVO_INCREMENT;
             PITCH_SERVO.setPosition(targetPosition);
         }
     }

@@ -42,7 +42,8 @@ captures/
 
 # IntelliJ
 *.iml
-.idea/
+.idea/*
+!.idea/codeStyles/*
 
 # For Mac users
 .DS_Store

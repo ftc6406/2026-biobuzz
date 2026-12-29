@@ -8,21 +8,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 @TeleOp(name = "DriverMode")
 public class DriverMode extends CustomLinearOp {
     /**
-     * Store the return values of {@link #processInput()}.
-     */
-    private static class ControlInput {
-        private final double horizontal;
-        private final double vertical;
-        private final double pivot;
-
-        private ControlInput(double horizontal, double vertical, double pivot) {
-            this.horizontal = horizontal;
-            this.vertical = vertical;
-            this.pivot = pivot;
-        }
-    }
-
-    /**
      * The sensitivity of the robot's driving joystick.
      * TODO: Replace the driving sensitivity with an appropriate level of
      *  sensitivity.
@@ -36,7 +21,6 @@ public class DriverMode extends CustomLinearOp {
      * drift.
      */
     private static final double JOY_STICK_DEADBAND = 0.07;
-
     /**
      * Measured resting offsets for the driver controls. These values are
      * sampled during the init phase (before the match begins) while the driver
@@ -61,7 +45,6 @@ public class DriverMode extends CustomLinearOp {
      * drift does not cause the robot to creep when released.
      */
     private double pivotOffset = 0.0;
-
     /**
      * Default setting of the camera stream. Set to {@code false} if you want it
      * off by default.
@@ -117,11 +100,7 @@ public class DriverMode extends CustomLinearOp {
         double horizontalSum = 0.0;
         double pivotSum = 0.0;
         int samples;
-        for (
-            samples = 0;
-            !isStopRequested() && System.currentTimeMillis() < sampleEnd;
-            samples++
-        ) {
+        for (samples = 0; !isStopRequested() && System.currentTimeMillis() < sampleEnd; samples++) {
             // Sample the raw inputs using the same axes used in runLoop.
             // Use the same conventions as runLoop:
             // negate right stick Y for forward
@@ -137,12 +116,7 @@ public class DriverMode extends CustomLinearOp {
             horizontalOffset = horizontalSum / samples;
             pivotOffset = pivotSum / samples;
         }
-        telemetry.addData(
-            "Control offsets", "V=%.2f H=%.2f P=%.2f",
-            verticalOffset,
-            horizontalOffset,
-            pivotOffset
-        );
+        telemetry.addData("Control offsets", "V=%.2f H=%.2f P=%.2f", verticalOffset, horizontalOffset, pivotOffset);
         telemetry.update();
     }
 
@@ -181,10 +155,8 @@ public class DriverMode extends CustomLinearOp {
         // Apply deadband to each input to eliminate small stick drift and
         // unintended motion.
         // Scale the inputs by the driving sensitivity.
-        double horizontal = applyDeadband(correctedHorizontal)
-                            * DRIVING_SENSITIVITY;
-        double vertical = applyDeadband(correctedVertical)
-                          * DRIVING_SENSITIVITY;
+        double horizontal = applyDeadband(correctedHorizontal) * DRIVING_SENSITIVITY;
+        double vertical = applyDeadband(correctedVertical) * DRIVING_SENSITIVITY;
         double pivot = applyDeadband(correctedPivot) * DRIVING_SENSITIVITY;
 
         // It is unlikely to cause issues, but for safety, clamp each value.
@@ -196,27 +168,9 @@ public class DriverMode extends CustomLinearOp {
         // as well as the computed motor powers.
         // This aids in diagnosing drift or inversion issues
         // when testing on the field.
-        telemetry.addData(
-            "Horizontal/corrected/rcorrected/aw",
-            "%5.2f/%5.2f/%5.2f",
-            horizontal,
-            correctedHorizontal,
-            rawHorizontal
-        );
-        telemetry.addData(
-            "Vertical/corrected/raw",
-            "%5.2f/%5.2f/%5.2f",
-            vertical,
-            correctedVertical,
-            rawVertical
-        );
-        telemetry.addData(
-            "Pivot/corrected/raw",
-            "%5.2f/%5.2f/%5.2f",
-            pivot,
-            correctedPivot,
-            rawPivot
-        );
+        telemetry.addData("Horizontal/corrected/rcorrected/aw", "%5.2f/%5.2f/%5.2f", horizontal, correctedHorizontal, rawHorizontal);
+        telemetry.addData("Vertical/corrected/raw", "%5.2f/%5.2f/%5.2f", vertical, correctedVertical, rawVertical);
+        telemetry.addData("Pivot/corrected/raw", "%5.2f/%5.2f/%5.2f", pivot, correctedPivot, rawPivot);
 
         return new ControlInput(horizontal, vertical, pivot);
     }
@@ -225,16 +179,14 @@ public class DriverMode extends CustomLinearOp {
     public void runOpMode() {
         super.runOpMode();
         if (cameraStreamEnabled) {
-            FtcDashboard.getInstance()
-                        .startCameraStream(WEBCAM.getVisionPortal(), 0);
+            FtcDashboard.getInstance().startCameraStream(WEBCAM.getVisionPortal(), 0);
         }
 
         boolean toggleBtn = gamepad2.dpad_up;
         if (toggleBtn && !lastToggleBtn) {
             cameraStreamEnabled = !cameraStreamEnabled;
             if (cameraStreamEnabled) {
-                FtcDashboard.getInstance()
-                            .startCameraStream(WEBCAM.getVisionPortal(), 0);
+                FtcDashboard.getInstance().startCameraStream(WEBCAM.getVisionPortal(), 0);
             } else {
                 FtcDashboard.getInstance().stopCameraStream();
             }
@@ -270,22 +222,13 @@ public class DriverMode extends CustomLinearOp {
         // This prevents the robot from creeping when the sticks return to
         // center. By writing zero to each motor directly, we avoid any
         // lingering motion from previous commands.
-        if (
-            result.vertical == 0.0
-            && result.horizontal == 0.0
-            && result.pivot == 0.0
-        ) {
+        if (result.vertical == 0.0 && result.horizontal == 0.0 && result.pivot == 0.0) {
             if (WHEELS != null) {
                 WHEELS.drive(0);
 
             } else if (MECANUM_DRIVE != null) {
                 // For RoadRunner fallback, send zero drive powers.
-                MECANUM_DRIVE.setDrivePowers(new PoseVelocity2d(
-                    new Vector2d(
-                        0,
-                        0
-                    ), 0
-                ));
+                MECANUM_DRIVE.setDrivePowers(new PoseVelocity2d(new Vector2d(0, 0), 0));
             }
 
         } else {
@@ -299,14 +242,26 @@ public class DriverMode extends CustomLinearOp {
                  * Note that vertical controls forward/backward; horizontal
                  * controls strafe; pivot controls rotation.
                  */
-                PoseVelocity2d velocity = new PoseVelocity2d(
-                    new Vector2d(result.horizontal, result.vertical),
-                    result.pivot
-                );
+                PoseVelocity2d velocity = new PoseVelocity2d(new Vector2d(result.horizontal, result.vertical), result.pivot);
                 MECANUM_DRIVE.setDrivePowers(velocity);
             }
         }
 
         telemetry.update();
+    }
+
+    /**
+     * Store the return values of {@link #processInput()}.
+     */
+    private static class ControlInput {
+        private final double horizontal;
+        private final double vertical;
+        private final double pivot;
+
+        private ControlInput(double horizontal, double vertical, double pivot) {
+            this.horizontal = horizontal;
+            this.vertical = vertical;
+            this.pivot = pivot;
+        }
     }
 }
