@@ -4,6 +4,11 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
+
+import java.util.List;
+
 @Autonomous(name = "Auto")
 public class Auto extends CustomLinearOp {
     private enum Mode {
@@ -73,12 +78,17 @@ public class Auto extends CustomLinearOp {
         boolean near = AUTO_CONFIG.getAllianceSide()
                            == AutoConfigurator.AllianceSide.NEAR;
 
-        telemetry.addData("Starting position", "%s %s",
-            red ? "Red" : "Blue", near ? "Near" : "Far");
-        telemetry.addData("Mode", MODE);
-        telemetry.addData("Base ticks/in", baseTicksPerInch);
-        telemetry.addLine("Verify mode, starting position and clear path.");
-        telemetry.update();
+        // Search for our alliance's AprilTags during INIT without moving.
+        while (opModeInInit() && !isStopRequested()) {
+            telemetry.addData("Starting position", "%s %s",
+                red ? "Red" : "Blue", near ? "Near" : "Far");
+            telemetry.addData("Mode", MODE);
+            telemetry.addData("Base ticks/in", baseTicksPerInch);
+            telemetry.addLine("Verify mode, starting position and clear path.");
+            reportAprilTagTarget();
+            telemetry.update();
+            sleep(100);
+        }
 
         waitForStart();
         autoTime.reset();
@@ -149,16 +159,42 @@ public class Auto extends CustomLinearOp {
             DRIVE_POWER);
     }
 
+    private void reportAprilTagTarget() {
+        if (WEBCAM == null) {
+            telemetry.addLine("Camera unavailable; using encoder navigation");
+            return;
+        }
+
+        // Preserve the incoming branch's alliance-specific AprilTag selection.
+        List<AprilTagDetection> detections = WEBCAM.getAprilTagDetections();
+        AprilTagSingleDetection target = WEBCAM.pickBestDetection(
+            detections,
+            AUTO_CONFIG.getAllianceColor() == AutoConfigurator.AllianceColor.RED
+            ? RED_APRILTAG_IDS : BLUE_APRILTAG_IDS
+        );
+
+        telemetry.addData("AprilTags visible", detections.size());
+        if (target != null && target.ftcPose != null) {
+            telemetry.addData("Alliance target ID", target.id);
+            telemetry.addData("Target range", "%.1f in", target.ftcPose.range);
+            telemetry.addData("Target bearing / yaw", "%.1f / %.1f deg",
+                target.ftcPose.bearing, target.ftcPose.yaw);
+        } else {
+            telemetry.addLine("No alliance target; using encoder navigation");
+        }
+
+        // Do not drive sideways searching for a tag. That would change the
+        // known starting position and put the calibrated route off course.
+    }
+
     private boolean shootFourPollen() {
         if (!canRun()) {
             return false;
         }
 
+        // Check the alliance target again before shooting from the starting position.
         // Vision is diagnostic only for this version. No tag is required to shoot.
-        if (WEBCAM != null) {
-            telemetry.addData("AprilTags visible",
-                WEBCAM.getAprilTagDetections().size());
-        }
+        reportAprilTagTarget();
         telemetry.addLine("Shooting 4 preloaded pollen (timed feed)");
         telemetry.update();
 

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.hardwaresystems;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -230,6 +231,11 @@ public abstract class Wheels {
     public double getMotorPower() {
         return MAX_MOTOR_POWER;
     }
+
+    /**
+     * {@return Return the positions of the motors in ticks}
+     */
+    public abstract Map<String, Integer> getMotorPositions();
 
     /**
      * {@return a {@link Set} that contains every {@link DcMotor} included by
