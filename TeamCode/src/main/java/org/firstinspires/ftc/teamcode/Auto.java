@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
@@ -24,10 +25,13 @@ public class Auto extends CustomLinearOp {
             return;
         }
 
-        int[] initialPositions;
+        // Create a new timer.
+        ElapsedTime elapsedTime = new ElapsedTime();
 
         // Drive sideways until an AprilTag is found.
-        WHEELS.drive(-0.5, 0, 0);
+        final double DRIVE_POWER = 0.5;
+        WHEELS.drive(-DRIVE_POWER, 0, 0);
+        elapsedTime.reset();
         boolean aprilTagFound = false;
         while (!aprilTagFound) {
             // Search for AprilTags.
@@ -52,6 +56,12 @@ public class Auto extends CustomLinearOp {
             sleep(10);
         }
 
+        // Drive back.
+        double driveTime = elapsedTime.milliseconds();
+        WHEELS.drive(DRIVE_POWER, 0, 0);
+        sleep((long) driveTime);
+
+        // Drive forward.
         try {
             WHEELS.drive(0, -1, 0);
             sleep(700);
