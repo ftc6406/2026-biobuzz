@@ -104,12 +104,23 @@ public class Webcam {
         // This library supplies camera-relative pose, not field localization.
         AprilTagLibrary.Builder tagLibrary = new AprilTagLibrary.Builder();
         for (int id = 30; id <= 45; id++) {
-            tagLibrary.addTag(id, getBioBuzzTagName(id), 3.25,
-                    DistanceUnit.INCH);
+            tagLibrary.addTag(
+                id,
+                getBioBuzzTagName(id),
+                3.25,
+                DistanceUnit.INCH
+            );
         }
 
         APRIL_TAG_PROCESSOR =
-                new AprilTagProcessor.Builder().setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11).setTagLibrary(tagLibrary.build()).setDrawTagOutline(true).setOutputUnits(DistanceUnit.INCH, org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.DEGREES).build();
+            new AprilTagProcessor.Builder().setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
+                                           .setTagLibrary(tagLibrary.build())
+                                           .setDrawTagOutline(true)
+                                           .setOutputUnits(
+                                               DistanceUnit.INCH,
+                                               org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.DEGREES
+                                           )
+                                           .build();
 
         // Create a predominant color processor with a center ROI and a set
         // of swatches.
