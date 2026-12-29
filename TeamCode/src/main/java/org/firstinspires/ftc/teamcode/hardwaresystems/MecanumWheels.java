@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.hardwaresystems;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+import java.util.Map;
+
 /**
  * A system of four mecanum wheels, each controlled separately by their own
  * motor.
@@ -235,6 +237,23 @@ public class MecanumWheels extends Wheels {
      */
     public DcMotor getBackRightMotor() {
         return BACK_RIGHT_MOTOR;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    @Override
+    public Map<String, Integer> getMotorPositions() {
+        return Map.of(
+            "frontLeft",
+            getFrontLeftMotor().getCurrentPosition(),
+            "frontRight",
+            getFrontRightMotor().getCurrentPosition(),
+            "backLeft",
+            getBackLeftMotor().getCurrentPosition(),
+            "backRight",
+            getBackRightMotor().getCurrentPosition()
+        );
     }
 
     /**
