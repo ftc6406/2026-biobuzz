@@ -112,7 +112,6 @@ public class Webcam {
      * Processor that finds the predominant color in a region of interest.
      */
     private final PredominantColorProcessor COLOR_PROCESSOR;
-
     /**
      * Alliance or team color you want to remember for this webcam (used by your
      * code).
