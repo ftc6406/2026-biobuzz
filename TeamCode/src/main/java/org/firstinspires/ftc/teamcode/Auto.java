@@ -48,16 +48,17 @@ public class Auto extends CustomLinearOp {
                 aprilTagFound = true;
             }
 
-            // Abort if an AprilTag has not been found.
-            if (getRuntime() > 10) {
+            // Abort if an AprilTag has not been found
+            // after running for 5 seconds.
+            if (getRuntime() > 5) {
                 aprilTagFound = true;
             }
 
             sleep(10);
         }
+        double driveTime = elapsedTime.milliseconds();
 
         // Drive back.
-        double driveTime = elapsedTime.milliseconds();
         WHEELS.drive(DRIVE_POWER, 0, 0);
         sleep((long) driveTime);
 
