@@ -94,6 +94,7 @@ public class Webcam {
             return new Scalar[]{lowerBound, upperBound};
         }
     }
+
     /**
      * Store camera resolution so other code can compute pixel error.
      */
@@ -204,19 +205,17 @@ public class Webcam {
         // of swatches.
         COLOR_PROCESSOR =
             new PredominantColorProcessor.Builder().setRoi(ImageRegion.asUnityCenterCoordinates(
-                                                       -0.5,
-                                                       0.5,
-                                                       0.5,
-                                                       -0.5
-                                                   ))
-                                                   .setSwatches(
-                                                       PredominantColorProcessor.Swatch.RED,
-                                                       PredominantColorProcessor.Swatch.BLUE,
-                                                       PredominantColorProcessor.Swatch.YELLOW,
-                                                       PredominantColorProcessor.Swatch.BLACK,
-                                                       PredominantColorProcessor.Swatch.WHITE
-                                                   )
-                                                   .build();
+                -0.5,
+                0.5,
+                0.5,
+                -0.5
+            )).setSwatches(
+                PredominantColorProcessor.Swatch.RED,
+                PredominantColorProcessor.Swatch.BLUE,
+                PredominantColorProcessor.Swatch.YELLOW,
+                PredominantColorProcessor.Swatch.BLACK,
+                PredominantColorProcessor.Swatch.WHITE
+            ).build();
 
         // Build the VisionPortal using the Builder pattern.
         // It owns the USB camera and runs the color and AprilTag processors.
