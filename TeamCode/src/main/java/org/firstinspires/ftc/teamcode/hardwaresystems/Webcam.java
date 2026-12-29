@@ -12,6 +12,7 @@ import org.firstinspires.ftc.vision.opencv.PredominantColorProcessor;
 import org.opencv.core.Scalar;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -96,6 +97,7 @@ public class Webcam {
      * Store camera resolution so other code can compute pixel error.
      */
     private final int[] RESOLUTION;
+
     /**
      * VisionPortal used to communicate with the webcam and run vision
      * processors.
@@ -109,6 +111,7 @@ public class Webcam {
      * Processor that finds the predominant color in a region of interest.
      */
     private final PredominantColorProcessor COLOR_PROCESSOR;
+
     /**
      * Alliance or team color you want to remember for this webcam (used by your
      * code).
@@ -181,33 +184,27 @@ public class Webcam {
 
         // Create a predominant color processor with a center ROI and a set
         // of swatches.
-        COLOR_PROCESSOR =
-            new PredominantColorProcessor.Builder().setRoi(ImageRegion.asUnityCenterCoordinates(
-                -0.5,
-                0.5,
-                0.5,
-                -0.5
-            )).setSwatches(
+        COLOR_PROCESSOR = new PredominantColorProcessor.Builder()
+            .setRoi(ImageRegion.asUnityCenterCoordinates(-0.5, 0.5, 0.5, -0.5))
+            .setSwatches(
                 PredominantColorProcessor.Swatch.RED,
                 PredominantColorProcessor.Swatch.BLUE,
                 PredominantColorProcessor.Swatch.YELLOW,
                 PredominantColorProcessor.Swatch.BLACK,
                 PredominantColorProcessor.Swatch.WHITE
-            ).build();
+            )
+            .build();
 
         // Build the VisionPortal using the Builder pattern.
         // It owns the USB camera and runs the color and AprilTag processors.
         // autoStopLiveView means the RC preview pauses when no processors
         // are enabled.
-        VisionPortal.Builder builder =
-            new VisionPortal.Builder().addProcessor(COLOR_PROCESSOR)
-                                      .addProcessor(APRIL_TAG_PROCESSOR)
-                                      .setCamera(webcamName)
-                                      .setCameraResolution(new Size(
-                                          resolution[0],
-                                          resolution[1]
-                                      ))
-                                      .setAutoStopLiveView(true);
+        VisionPortal.Builder builder = new VisionPortal.Builder()
+            .addProcessor(COLOR_PROCESSOR)
+            .addProcessor(APRIL_TAG_PROCESSOR)
+            .setCamera(webcamName)
+            .setCameraResolution(new Size(resolution[0], resolution[1]))
+            .setAutoStopLiveView(true);
 
         // Create the VisionPortal instance.
         VISION_PORTAL = builder.build();
@@ -275,18 +272,21 @@ public class Webcam {
     }
 
     /**
-     * Pick a matching AprilTag, favoring the camera center and shorter range.
-     * Never fall back to the opposing alliance or a tag without a valid pose.
+     * Pick the "best" detection out of the given alliance IDs. Favors
+     * detections closer to the center of the camera and detections with a
+     * shorter distance. If that fails, judge the best detection based on pixel
+     * error.
      *
      * @param detections  The AprilTags that have been detected.
      * @param aprilTagIds The AprilTag IDs to detect.
      * @return The best matching AprilTag, or null if none is available.
      */
     public AprilTagSingleDetection pickBestDetection(
-        List<AprilTagDetection> detections,
-        int[] aprilTagIds
+        Collection<AprilTagDetection> detections,
+        Collection<Integer> aprilTagIds
     ) {
-        if (detections == null || aprilTagIds == null) {
+        // If there are no detections.
+        if (detections == null || detections.isEmpty()) {
             return null;
         }
 
@@ -317,13 +317,15 @@ public class Webcam {
                 continue;
             }
 
+            // The range is measured in inches.
             double range = singleDet.ftcPose.range;
             if (!Double.isFinite(range) || range <= 0 || !Double.isFinite(
                 singleDet.center.x)) {
                 continue;
             }
 
-            // Same pixel/range scoring approach as last season.
+            // Pick the detection
+            // with the smallest pixel error and closest distance.
             double pixelError = Math.abs(singleDet.center.x - halfWidth);
             double score = -pixelError - (25.0 * range * 0.0254);
             if (score > bestScore) {
