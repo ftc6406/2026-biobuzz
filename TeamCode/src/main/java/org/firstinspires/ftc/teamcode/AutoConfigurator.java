@@ -136,9 +136,10 @@ public class AutoConfigurator extends OpMode {
         try (
             Scanner scanner = new Scanner(new FileReader(CONFIG_FILE))
         ) {
-            AllianceColor allianceColor = null;
-            AllianceSide allianceSide = null;
-            Mode mode = null;
+            // Default values.
+            AllianceColor allianceColor = AllianceColor.RED;
+            AllianceSide allianceSide = AllianceSide.NEAR;
+            Mode mode = Mode.MATCH;
             if (scanner.hasNextLine()) {
                 String[] values = scanner.nextLine().split(SEPARATOR);
                 allianceColor = AllianceColor.valueOf(values[0]);
@@ -162,7 +163,6 @@ public class AutoConfigurator extends OpMode {
      */
     public void updateCurrentConfig() {
         // Set team color and side.
-        String positionString = "";
         if (gamepad1.y || gamepad2.y) {
             // Orange button
             currentConfig.allianceColor = AllianceColor.RED;
@@ -189,12 +189,18 @@ public class AutoConfigurator extends OpMode {
         // If down is pressed, go the previous mode.
         Mode[] modeValues = Mode.values();
         if (gamepad1.dpad_up || gamepad2.dpad_up) {
-            currentConfig.mode = modeValues[(currentConfig.mode.ordinal() + 1)
-                                                % modeValues.length];
+            currentConfig.mode =
+                modeValues[Math.floorMod(
+                    currentConfig.mode.ordinal() + 1,
+                    modeValues.length
+                )];
 
         } else if (gamepad1.dpad_down || gamepad2.dpad_down) {
-            currentConfig.mode = modeValues[(currentConfig.mode.ordinal() - 1)
-                                                % modeValues.length];
+            currentConfig.mode =
+                modeValues[Math.floorMod(
+                    currentConfig.mode.ordinal() - 1,
+                    modeValues.length
+                )];
         }
     }
 
