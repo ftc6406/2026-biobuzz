@@ -18,10 +18,48 @@ import java.util.Scanner;
  */
 @TeleOp(name = "AutoConfigurator")
 public class AutoConfigurator extends OpMode {
+    public static class FiringRange {
+        private double minRange;
+        private double maxRange;
+        private double maxHorizontal;
+
+        public FiringRange() {
+            minRange = 0.0;
+            maxRange = 0.0;
+            maxHorizontal = 0.0;
+        }
+
+        public FiringRange(
+            double minRange,
+            double maxRange,
+            double maxHorizontal
+        ) {
+            this.minRange = minRange;
+            this.maxRange = maxRange;
+            this.maxHorizontal = maxHorizontal;
+        }
+
+        public double getMinRange() {
+            return minRange;
+        }
+
+        public double getMaxRange() {
+            return maxRange;
+        }
+
+        public double getMaxHorizontal() {
+            return maxHorizontal;
+        }
+    }
+
     /**
      * Represent the data in {@link #CONFIG_FILE} as enums.
      */
     public static class AutoConfig {
+        /**
+         * Stores three elements: [min range, max range, lateral halfwidth]
+         */
+        private final FiringRange firingRange;
         private AllianceColor allianceColor;
         private AllianceSide allianceSide;
         private Mode mode;
@@ -29,11 +67,26 @@ public class AutoConfigurator extends OpMode {
         public AutoConfig(
             AllianceColor allianceColor,
             AllianceSide allianceSide,
-            Mode mode
+            Mode mode,
+            FiringRange firingRange
         ) {
             this.allianceColor = allianceColor;
             this.allianceSide = allianceSide;
             this.mode = mode;
+            this.firingRange = firingRange;
+        }
+
+        public AutoConfig(
+            AllianceColor allianceColor,
+            AllianceSide allianceSide,
+            Mode mode
+        ) {
+            this(
+                allianceColor,
+                allianceSide,
+                mode,
+                new FiringRange(0.0, 0.0, 0.0)
+            );
         }
 
         public AutoConfig(
@@ -41,6 +94,10 @@ public class AutoConfigurator extends OpMode {
             AllianceSide allianceSide
         ) {
             this(allianceColor, allianceSide, Mode.MATCH);
+        }
+
+        public AutoConfig() {
+            this(AllianceColor.RED, AllianceSide.NEAR);
         }
 
         /**
@@ -62,6 +119,13 @@ public class AutoConfigurator extends OpMode {
          */
         public Mode getMode() {
             return mode;
+        }
+
+        /**
+         * {@return the minimum and maximum firing distances}
+         */
+        public FiringRange getFiringRange() {
+            return firingRange;
         }
     }
 
@@ -128,18 +192,17 @@ public class AutoConfigurator extends OpMode {
      */
     public static AutoConfig readConfigFile() {
         /*
-         * Try to split the file to extract the values.
-         *
-         * If the file has been corrupted or improperly formatted,
-         * default to red near.
+         * Extract values from the files.
+         * If it fails, fall back to the defaults.
          */
+        // Default values.
+        AllianceColor allianceColor = AllianceColor.RED;
+        AllianceSide allianceSide = AllianceSide.NEAR;
+        Mode mode = Mode.MATCH;
+        FiringRange firingRange = new FiringRange();
         try (
             Scanner scanner = new Scanner(new FileReader(CONFIG_FILE))
         ) {
-            // Default values.
-            AllianceColor allianceColor = AllianceColor.RED;
-            AllianceSide allianceSide = AllianceSide.NEAR;
-            Mode mode = Mode.MATCH;
             if (scanner.hasNextLine()) {
                 String[] values = scanner.nextLine().split(SEPARATOR);
                 allianceColor = AllianceColor.valueOf(values[0]);
@@ -150,13 +213,18 @@ public class AutoConfigurator extends OpMode {
                 mode = Mode.valueOf(scanner.nextLine());
             }
 
-            return new AutoConfig(allianceColor, allianceSide, mode);
+            if (scanner.hasNextLine()) {
+                String[] values = scanner.nextLine().split(SEPARATOR);
+                firingRange.minRange = Double.parseDouble(values[0]);
+                firingRange.maxRange = Double.parseDouble(values[1]);
+                firingRange.maxHorizontal = Double.parseDouble(values[1]);
+            }
 
         } catch (IllegalArgumentException | IndexOutOfBoundsException |
-                 FileNotFoundException exception) {
-            // Defaults `mode` to `MATCH`.
-            return new AutoConfig(AllianceColor.RED, AllianceSide.NEAR);
+                 FileNotFoundException ignored) {
         }
+
+        return new AutoConfig(allianceColor, allianceSide, mode, firingRange);
     }
 
     /**
@@ -189,19 +257,37 @@ public class AutoConfigurator extends OpMode {
         // If up is pressed, go to the next mode.
         // If down is pressed, go the previous mode.
         Mode[] modeValues = Mode.values();
-        if (gamepad1.dpad_up || gamepad2.dpad_up) {
+        if (gamepad1.dpad_up) {
             currentConfig.mode =
                 modeValues[Math.floorMod(
                     currentConfig.mode.ordinal() + 1,
                     modeValues.length
                 )];
 
-        } else if (gamepad1.dpad_down || gamepad2.dpad_down) {
+        } else if (gamepad1.dpad_down) {
             currentConfig.mode =
                 modeValues[Math.floorMod(
                     currentConfig.mode.ordinal() - 1,
                     modeValues.length
                 )];
+        }
+
+        // Set the firing range.
+        final double RANGE_SENSITIVITY = 1.0;
+        if (gamepad2.dpad_left) {
+            currentConfig.firingRange.minRange -= RANGE_SENSITIVITY;
+        } else if (gamepad2.dpad_right) {
+            currentConfig.firingRange.minRange += RANGE_SENSITIVITY;
+        }
+        if (gamepad2.dpad_down) {
+            currentConfig.firingRange.maxRange -= RANGE_SENSITIVITY;
+        } else if (gamepad2.dpad_up) {
+            currentConfig.firingRange.maxRange += RANGE_SENSITIVITY;
+        }
+        if (gamepad2.left_bumper) {
+            currentConfig.firingRange.maxHorizontal -= RANGE_SENSITIVITY;
+        } else if (gamepad2.right_bumper) {
+            currentConfig.firingRange.maxHorizontal += RANGE_SENSITIVITY;
         }
     }
 
@@ -260,6 +346,10 @@ public class AutoConfigurator extends OpMode {
                 currentConfig.allianceColor + "," + currentConfig.allianceSide);
             writer.newLine();
             writer.write(currentConfig.mode.name());
+            writer.newLine();
+            writer.write(currentConfig.firingRange.minRange + ","
+                             + currentConfig.firingRange.maxRange + ","
+                             + currentConfig.firingRange.maxHorizontal);
 
             telemetry.addLine("Saved configuration to file.");
 
