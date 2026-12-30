@@ -29,9 +29,9 @@ public class Auto extends CustomLinearOp {
     // Estimated routes: centered between the indicated lines, 18-inch robot.
     // Adjust on the actual field to account for the robot size and wall gaps.
     private static final double WALL_CLEARANCE = 4.0;
-    private static final double RED_NEAR_FORWARD = 47.0;
+    private static final double RED_NEAR_FORWARD = 33.0;
     private static final double RED_NEAR_RIGHT = 81.0;
-    private static final double BLUE_NEAR_FORWARD = 47.0;
+    private static final double BLUE_NEAR_FORWARD = 33.0;
     private static final double BLUE_NEAR_RIGHT = 81.0;
     private static final double RED_FAR_FORWARD = 79.0;
     private static final double BLUE_FAR_FORWARD = 55.0;
@@ -123,7 +123,7 @@ public class Auto extends CustomLinearOp {
                 case MATCH:
                     // Only the Near positions shoot. Far retains all preloads.
                     success = (
-                        allianceSide == AllianceSide.NEAR || shootFourPollen()
+                        allianceSide == AllianceSide.FAR || shootFourPollen()
                     ) && park(allianceColor, allianceSide);
                     break;
                 default:
@@ -165,7 +165,7 @@ public class Auto extends CustomLinearOp {
                 ? RED_NEAR_FORWARD
                 : BLUE_NEAR_FORWARD, DRIVE_POWER
             ) && strafeRight(
-                allianceColor == AllianceColor.BLUE
+                allianceColor == AllianceColor.RED
                 ? RED_NEAR_RIGHT
                 : BLUE_NEAR_RIGHT, STRAFE_POWER
             );

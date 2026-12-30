@@ -112,6 +112,9 @@ public class AutoConfigurator extends OpMode {
      */
     private static AutoConfig currentConfig;
 
+    private boolean previousDpadUp = false;
+    private boolean previousDpadDown = false;
+
     /**
      * {@return the file path stored in {@link #CONFIG_FILE}}
      */
@@ -189,20 +192,25 @@ public class AutoConfigurator extends OpMode {
         // If up is pressed, go to the next mode.
         // If down is pressed, go the previous mode.
         Mode[] modeValues = Mode.values();
-        if (gamepad1.dpad_up || gamepad2.dpad_up) {
-            currentConfig.mode =
-                modeValues[Math.floorMod(
-                    currentConfig.mode.ordinal() + 1,
-                    modeValues.length
-                )];
 
-        } else if (gamepad1.dpad_down || gamepad2.dpad_down) {
-            currentConfig.mode =
-                modeValues[Math.floorMod(
-                    currentConfig.mode.ordinal() - 1,
-                    modeValues.length
-                )];
+        boolean dpadUp = gamepad1.dpad_up || gamepad2.dpad_up;
+        boolean dpadDown = gamepad1.dpad_down || gamepad2.dpad_down;
+
+        if (dpadUp && !previousDpadUp) {
+            currentConfig.mode = modeValues[Math.floorMod(
+                currentConfig.mode.ordinal() + 1,
+                modeValues.length
+            )];
+
+        } else if (dpadDown && !previousDpadDown) {
+            currentConfig.mode = modeValues[Math.floorMod(
+                currentConfig.mode.ordinal() - 1,
+                modeValues.length
+            )];
         }
+
+        previousDpadUp = dpadUp;
+        previousDpadDown = dpadDown;
     }
 
     @Override
