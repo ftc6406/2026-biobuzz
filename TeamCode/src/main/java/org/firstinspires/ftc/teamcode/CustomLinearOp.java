@@ -339,8 +339,7 @@ public class CustomLinearOp extends LinearOpMode {
 
     /**
      * Apply the currently selected alliance to the webcam’s color target.
-     * Called in both {@link DriverMode} and {@link Auto} after
-     * {@link AutoConfigurator#readConfigFile()}.
+     * Called in both {@link DriverMode} and {@link Auto}.
      */
     protected void applyAllianceToWebcam() {
         if (WEBCAM == null) {
@@ -405,7 +404,7 @@ public class CustomLinearOp extends LinearOpMode {
     public void runOpMode() {
         autoSleepEnabled = true;
 
-        AUTO_CONFIG = AutoConfigurator.parseConfigFile();
+        AUTO_CONFIG = AutoConfigurator.readConfigFile();
         telemetry.addData(
                 "Starting position", AUTO_CONFIG.getAllianceColor() + ", " +
                         AUTO_CONFIG.getAllianceSide().name()
