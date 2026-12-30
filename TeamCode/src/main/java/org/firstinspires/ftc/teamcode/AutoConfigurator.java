@@ -138,6 +138,7 @@ public class AutoConfigurator extends OpMode {
         ) {
             AllianceColor allianceColor = null;
             AllianceSide allianceSide = null;
+            Mode mode = null;
             if (scanner.hasNextLine()) {
                 String[] values = scanner.nextLine().split(SEPARATOR);
                 allianceColor = AllianceColor.valueOf(values[0]);
@@ -145,14 +146,10 @@ public class AutoConfigurator extends OpMode {
             }
 
             if (scanner.hasNextLine()) {
-                currentConfig.mode = Mode.valueOf(scanner.nextLine());
+                mode = Mode.valueOf(scanner.nextLine());
             }
 
-            return new AutoConfig(
-                allianceColor,
-                allianceSide,
-                currentConfig.mode
-            );
+            return new AutoConfig(allianceColor, allianceSide, mode);
 
         } catch (IndexOutOfBoundsException | FileNotFoundException exception) {
             // Defaults `mode` to `MATCH`.
