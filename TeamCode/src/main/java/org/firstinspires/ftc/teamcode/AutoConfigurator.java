@@ -18,6 +18,52 @@ import java.util.stream.Collectors;
 @TeleOp(name = "AutoConfigurator")
 public class AutoConfigurator extends OpMode {
     /**
+     * Represent the data in {@link #CONFIG_FILE} as enums.
+     */
+    public static class AutoConfig {
+        private final AllianceColor ALLIANCE_COLOR;
+        private final AllianceSide ALLIANCE_SIDE;
+
+        public AutoConfig(
+            AllianceColor allianceColor,
+            AllianceSide allianceSide
+        ) {
+            this.ALLIANCE_COLOR = allianceColor;
+            this.ALLIANCE_SIDE = allianceSide;
+        }
+
+        /**
+         * {@return the alliance color stored in {@link #CONFIG_FILE}}
+         */
+        public AllianceColor getAllianceColor() {
+            return ALLIANCE_COLOR;
+        }
+
+        /**
+         * {@return the alliance side stored in {@link #CONFIG_FILE}}
+         */
+        public AllianceSide getAllianceSide() {
+            return ALLIANCE_SIDE;
+        }
+    }
+
+    /**
+     * Store whether the robot is on the red or blue alliance.
+     */
+    public enum AllianceColor {
+        RED,
+        BLUE
+    }
+
+    /**
+     * Store whether the robot is on the far or near side.
+     */
+    public enum AllianceSide {
+        FAR,
+        NEAR
+    }
+
+    /**
      * The directory that all the files are saved to.
      */
     private static final String DIRECTORY =
@@ -33,9 +79,7 @@ public class AutoConfigurator extends OpMode {
     private static final String SEPARATOR = ",";
 
     /**
-     * Return the {@link String} stored in {@link #CONFIG_FILE}.
-     *
-     * @return The {@link String} stored in {@link #CONFIG_FILE}.
+     * {@return the {@link String} stored in {@link #CONFIG_FILE}}
      */
     public static String getConfigFile() {
         return CONFIG_FILE;
@@ -124,7 +168,7 @@ public class AutoConfigurator extends OpMode {
         } else if (gamepad1.a || gamepad2.a) {
             // Green button
             positionString = AllianceColor.BLUE.name() + SEPARATOR
-                + AllianceSide.NEAR.name();
+                                 + AllianceSide.NEAR.name();
 
         } else if (gamepad1.x || gamepad2.x) {
             // Blue button
@@ -160,7 +204,7 @@ public class AutoConfigurator extends OpMode {
         telemetry.addLine((fileData != null)
                           ? "Current config: " + fileData
                           : "ERROR: FAILED TO READ AUTO CONFIG FROM "
-                              + CONFIG_FILE);
+                                + CONFIG_FILE);
 
         // If the directory and file do not exist, create them.
         try {
@@ -179,55 +223,5 @@ public class AutoConfigurator extends OpMode {
         }
 
         writeConfigFile();
-    }
-
-    /**
-     * Store whether the robot is on the red or blue alliance.
-     */
-    public enum AllianceColor {
-        RED,
-        BLUE
-    }
-
-    /**
-     * Store whether the robot is on the far or near side.
-     */
-    public enum AllianceSide {
-        FAR,
-        NEAR
-    }
-
-    /**
-     * Represent the data in {@link #CONFIG_FILE} as enums.
-     */
-    public static class AutoConfig {
-        private final AllianceColor ALLIANCE_COLOR;
-        private final AllianceSide ALLIANCE_SIDE;
-
-        public AutoConfig(
-            AllianceColor allianceColor,
-            AllianceSide allianceSide
-        ) {
-            this.ALLIANCE_COLOR = allianceColor;
-            this.ALLIANCE_SIDE = allianceSide;
-        }
-
-        /**
-         * Return the alliance color stored in {@link #CONFIG_FILE}.
-         *
-         * @return The alliance color stored in {@link #CONFIG_FILE}.
-         */
-        public AllianceColor getAllianceColor() {
-            return ALLIANCE_COLOR;
-        }
-
-        /**
-         * Return the alliance side stored in {@link #CONFIG_FILE}.
-         *
-         * @return The alliance side stored in {@link #CONFIG_FILE}.
-         */
-        public AllianceSide getAllianceSide() {
-            return ALLIANCE_SIDE;
-        }
     }
 }
