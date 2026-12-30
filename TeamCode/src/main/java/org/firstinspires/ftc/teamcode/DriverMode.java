@@ -4,6 +4,7 @@ import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.AutoConfigurator.FiringRange;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
@@ -406,23 +407,27 @@ public class DriverMode extends CustomLinearOp {
             telemetry.addData("Target ID", "%d", target.id);
             telemetry.addData(
                 "AprilTag pose",
-                "%f, %f, %f in",
+                "%.3f, %.3f, %.3f in",
                 target.ftcPose.x,
                 target.ftcPose.y,
                 target.ftcPose.z
             );
 
+            FiringRange firingRange = AUTO_CONFIG.getFiringRange();
+
             // Predict if the ball will land too left or right.
-            if (target.ftcPose.x > 9) {
+            // Original threshold: 9
+            if (target.ftcPose.x > firingRange.getMaxHorizontal()) {
                 telemetry.addLine("Too left!");
-            } else if (target.ftcPose.x < -9) {
+            } else if (target.ftcPose.x < -firingRange.getMaxHorizontal()) {
                 telemetry.addLine("Too right!");
             }
 
             // Predict if the ball will land too far or near.
-            if (target.ftcPose.y > 46) {
+            // Original max and min: 46, 44
+            if (target.ftcPose.y > firingRange.getMaxRange()) {
                 telemetry.addLine("Too far!");
-            } else if (target.ftcPose.y > 44) {
+            } else if (target.ftcPose.y > firingRange.getMinRange()) {
                 telemetry.addLine("Hit!");
             } else {
                 telemetry.addLine("Too close!");
