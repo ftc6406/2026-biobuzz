@@ -22,18 +22,18 @@ public class AutoConfigurator extends OpMode {
      * Represent the data in {@link #CONFIG_FILE} as enums.
      */
     public static class AutoConfig {
-        private final AllianceColor ALLIANCE_COLOR;
-        private final AllianceSide ALLIANCE_SIDE;
-        private final Mode MODE;
+        private AllianceColor allianceColor;
+        private AllianceSide allianceSide;
+        private Mode mode;
 
         public AutoConfig(
             AllianceColor allianceColor,
             AllianceSide allianceSide,
             Mode mode
         ) {
-            this.ALLIANCE_COLOR = allianceColor;
-            this.ALLIANCE_SIDE = allianceSide;
-            this.MODE = mode;
+            this.allianceColor = allianceColor;
+            this.allianceSide = allianceSide;
+            this.mode = mode;
         }
 
         public AutoConfig(
@@ -47,21 +47,21 @@ public class AutoConfigurator extends OpMode {
          * {@return the alliance color stored in {@link #CONFIG_FILE}}
          */
         public AllianceColor getAllianceColor() {
-            return ALLIANCE_COLOR;
+            return allianceColor;
         }
 
         /**
          * {@return the alliance side stored in {@link #CONFIG_FILE}}
          */
         public AllianceSide getAllianceSide() {
-            return ALLIANCE_SIDE;
+            return allianceSide;
         }
 
         /**
          * {@return the mode stored in {@link #CONFIG_FILE}}
          */
         public Mode getMode() {
-            return MODE;
+            return mode;
         }
     }
 
@@ -108,13 +108,12 @@ public class AutoConfigurator extends OpMode {
     private static final String SEPARATOR = ",";
 
     /**
-     * Track the mode that the robot is currently set to. Set to
-     * {@link Mode#MATCH} by default.
+     * Track the state that the robot is currently set to.
      */
-    private static Mode mode = Mode.MATCH;
+    private static AutoConfig currentConfig;
 
     /**
-     * {@return the {@link String} stored in {@link #CONFIG_FILE}}
+     * {@return the file path stored in {@link #CONFIG_FILE}}
      */
     public static String getConfigFile() {
         return CONFIG_FILE;
@@ -146,10 +145,14 @@ public class AutoConfigurator extends OpMode {
             }
 
             if (scanner.hasNextLine()) {
-                mode = Mode.valueOf(scanner.nextLine());
+                currentConfig.mode = Mode.valueOf(scanner.nextLine());
             }
 
-            return new AutoConfig(allianceColor, allianceSide, mode);
+            return new AutoConfig(
+                allianceColor,
+                allianceSide,
+                currentConfig.mode
+            );
 
         } catch (IndexOutOfBoundsException | FileNotFoundException exception) {
             // Defaults `mode` to `MATCH`.
@@ -158,68 +161,44 @@ public class AutoConfigurator extends OpMode {
     }
 
     /**
-     * Listen to user input and write the appropriate enum names to
-     * {@link #CONFIG_FILE}.
+     * Listen to user input and update {@link #currentConfig} to match.
      */
-    public void writeConfigFile() {
-        // Do nothing if the driver did not press any buttons.
-        if (gamepad1.atRest()) {
-            return;
-        }
-
+    public void updateCurrentConfig() {
         // Set team color and side.
-        String positionString = null;
+        String positionString = "";
         if (gamepad1.y || gamepad2.y) {
             // Orange button
-            positionString =
-                AllianceColor.RED.name() + SEPARATOR + AllianceSide.NEAR.name();
+            currentConfig.allianceColor = AllianceColor.RED;
+            currentConfig.allianceSide = AllianceSide.NEAR;
 
         } else if (gamepad1.b || gamepad2.b) {
             // Red button
-            positionString =
-                AllianceColor.RED.name() + SEPARATOR + AllianceSide.FAR.name();
+            currentConfig.allianceColor = AllianceColor.RED;
+            currentConfig.allianceSide = AllianceSide.FAR;
 
         } else if (gamepad1.a || gamepad2.a) {
             // Green button
-            positionString = AllianceColor.BLUE.name() + SEPARATOR
-                                 + AllianceSide.NEAR.name();
+            currentConfig.allianceColor = AllianceColor.BLUE;
+            currentConfig.allianceSide = AllianceSide.NEAR;
 
         } else if (gamepad1.x || gamepad2.x) {
             // Blue button
-            positionString =
-                AllianceColor.BLUE.name() + SEPARATOR + AllianceSide.FAR.name();
+            currentConfig.allianceColor = AllianceColor.BLUE;
+            currentConfig.allianceSide = AllianceSide.FAR;
         }
 
         // The mode is stateful.
         // If up is pressed, go to the next mode.
         // If down is pressed, go the previous mode.
         Mode[] modeValues = Mode.values();
-        if (gamepad1.dpad_up) {
-            mode = modeValues[(mode.ordinal() + 1) % modeValues.length];
+        if (gamepad1.dpad_up || gamepad2.dpad_up) {
+            currentConfig.mode = modeValues[(currentConfig.mode.ordinal() + 1)
+                                                % modeValues.length];
 
-        } else if (gamepad1.dpad_down) {
-            mode = modeValues[(mode.ordinal() - 1) % modeValues.length];
+        } else if (gamepad1.dpad_down || gamepad2.dpad_down) {
+            currentConfig.mode = modeValues[(currentConfig.mode.ordinal() - 1)
+                                                % modeValues.length];
         }
-        telemetry.addData("New mode", mode.name());
-
-        // Write the string to the file.
-        try (
-            BufferedWriter writer =
-                new BufferedWriter(new FileWriter(CONFIG_FILE,
-                false
-            ))
-        ) {
-            writer.write(positionString);
-            writer.newLine();
-            writer.write(mode.name());
-
-        } catch (IOException e) {
-            telemetry.addLine(
-                "ERROR: FAILED TO WRITE AUTO CONFIG TO " + CONFIG_FILE);
-            telemetry.addLine(e.toString());
-        }
-
-        telemetry.update();
     }
 
     @Override
@@ -229,22 +208,6 @@ public class AutoConfigurator extends OpMode {
         telemetry.addLine("Green button for near blue");
         telemetry.addLine("Blue button for far blue");
         telemetry.update();
-
-        readConfigFile();
-    }
-
-    @Override
-    public void loop() {
-        telemetry.update();
-        AutoConfig fileData = readConfigFile();
-        telemetry.addLine("Current config:");
-        telemetry.addData(
-            "Starting position",
-            "%s, %s",
-            fileData.ALLIANCE_COLOR,
-            fileData.ALLIANCE_SIDE
-        );
-        telemetry.addData("Mode", "%s", fileData.MODE);
 
         // If the directory and file do not exist, create them.
         try {
@@ -262,6 +225,42 @@ public class AutoConfigurator extends OpMode {
             telemetry.addLine(e.getMessage());
         }
 
-        writeConfigFile();
+        currentConfig = readConfigFile();
+    }
+
+    @Override
+    public void loop() {
+        telemetry.update();
+        telemetry.addLine("Current config:");
+        telemetry.addData(
+            "Starting position",
+            "%s, %s",
+            currentConfig.allianceColor,
+            currentConfig.allianceSide
+        );
+        telemetry.addData("Mode", "%s", currentConfig.mode);
+
+        updateCurrentConfig();
+    }
+
+    @Override
+    public void stop() {
+        // Write the string to the file.
+        try (
+            BufferedWriter writer =
+                new BufferedWriter(new FileWriter(CONFIG_FILE,
+                false
+            ))
+        ) {
+            writer.write(
+                currentConfig.allianceSide + "," + currentConfig.allianceColor);
+            writer.newLine();
+            writer.write(currentConfig.mode.name());
+
+        } catch (IOException e) {
+            telemetry.addLine(
+                "ERROR: FAILED TO WRITE AUTO CONFIG TO " + CONFIG_FILE + "!");
+            telemetry.addLine(e.toString());
+        }
     }
 }
