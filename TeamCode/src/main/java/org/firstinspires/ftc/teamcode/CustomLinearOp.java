@@ -379,7 +379,7 @@ public class CustomLinearOp extends LinearOpMode {
     public void runOpMode() {
         autoSleepEnabled = true;
 
-        AUTO_CONFIG = AutoConfigurator.parseConfigFile();
+        AUTO_CONFIG = AutoConfigurator.readConfigFile();
         telemetry.addData(
             "Starting position",
             AUTO_CONFIG.getAllianceColor() + ", "
