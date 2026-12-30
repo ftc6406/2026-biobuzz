@@ -109,7 +109,7 @@ public class AutoConfigurator extends OpMode {
      * Track the mode that the robot is currently set to. Set to
      * {@link Mode#MATCH} by default.
      */
-    private static Mode mode = Mode.values()[0];
+    private static Mode mode = Mode.MATCH;
 
     /**
      * {@return the {@link String} stored in {@link #CONFIG_FILE}}
