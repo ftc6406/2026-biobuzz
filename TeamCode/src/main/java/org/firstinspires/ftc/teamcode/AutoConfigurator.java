@@ -149,7 +149,6 @@ public class AutoConfigurator extends OpMode {
         if (positionString == null) {
             return;
         }
-        telemetry.addLine(positionString);
 
         // Write the string to the file.
         try (
