@@ -162,6 +162,11 @@ public class AutoConfigurator extends OpMode {
      * {@link #CONFIG_FILE}.
      */
     public void writeConfigFile() {
+        // Do nothing if the driver did not press any buttons.
+        if (gamepad1.atRest()) {
+            return;
+        }
+
         // Set team color and side.
         String positionString = null;
         if (gamepad1.y || gamepad2.y) {
@@ -184,10 +189,6 @@ public class AutoConfigurator extends OpMode {
             positionString =
                 AllianceColor.BLUE.name() + SEPARATOR + AllianceSide.FAR.name();
         }
-        // Do nothing if the driver did not press any buttons.
-        if (positionString == null) {
-            return;
-        }
 
         // The mode is stateful.
         // If up is pressed, go to the next mode.
@@ -199,6 +200,7 @@ public class AutoConfigurator extends OpMode {
         } else if (gamepad1.dpad_down) {
             mode = modeValues[(mode.ordinal() - 1) % modeValues.length];
         }
+        telemetry.addData("New mode", mode.name());
 
         // Write the string to the file.
         try (
