@@ -267,17 +267,14 @@ public class AutoConfigurator extends OpMode {
         // If down is pressed, go the previous mode.
         Mode[] modeValues = Mode.values();
 
-        boolean dpadUp = gamepad1.dpad_up || gamepad2.dpad_up;
-        boolean dpadDown = gamepad1.dpad_down || gamepad2.dpad_down;
-
-        if (dpadUp && !previousDpadUp) {
+        if (gamepad1.dpad_up && !previousDpadUp) {
             currentConfig.mode =
                 modeValues[Math.floorMod(
                     currentConfig.mode.ordinal() + 1,
                     modeValues.length
                 )];
 
-        } else if (dpadDown && !previousDpadDown) {
+        } else if (gamepad1.dpad_down && !previousDpadDown) {
             currentConfig.mode =
                 modeValues[Math.floorMod(
                     currentConfig.mode.ordinal() - 1,
@@ -285,8 +282,8 @@ public class AutoConfigurator extends OpMode {
                 )];
         }
 
-        previousDpadUp = dpadUp;
-        previousDpadDown = dpadDown;
+        previousDpadUp = gamepad1.dpad_up;
+        previousDpadDown = gamepad1.dpad_down;
 
         // Set the min and max firing range.
         final double DPAD_SENSITIVITY = 1.0;
@@ -302,7 +299,7 @@ public class AutoConfigurator extends OpMode {
         }
 
         // Set the maximum horizontal firing distance.
-        final double BUMPER_SENSITIVITY = 0.5;
+        final double BUMPER_SENSITIVITY = 0.01;
         if (gamepad2.left_bumper) {
             currentConfig.firingRange.maxHorizontal -= BUMPER_SENSITIVITY;
         } else if (gamepad2.right_bumper) {
