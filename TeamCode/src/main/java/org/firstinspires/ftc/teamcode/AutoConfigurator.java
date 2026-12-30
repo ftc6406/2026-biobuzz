@@ -271,37 +271,42 @@ public class AutoConfigurator extends OpMode {
         boolean dpadDown = gamepad1.dpad_down || gamepad2.dpad_down;
 
         if (dpadUp && !previousDpadUp) {
-            currentConfig.mode = modeValues[Math.floorMod(
-                currentConfig.mode.ordinal() + 1,
-                modeValues.length
-            )];
+            currentConfig.mode =
+                modeValues[Math.floorMod(
+                    currentConfig.mode.ordinal() + 1,
+                    modeValues.length
+                )];
 
         } else if (dpadDown && !previousDpadDown) {
-            currentConfig.mode = modeValues[Math.floorMod(
-                currentConfig.mode.ordinal() - 1,
-                modeValues.length
-            )];
+            currentConfig.mode =
+                modeValues[Math.floorMod(
+                    currentConfig.mode.ordinal() - 1,
+                    modeValues.length
+                )];
         }
 
         previousDpadUp = dpadUp;
         previousDpadDown = dpadDown;
 
-        // Set the firing range.
-        final double RANGE_SENSITIVITY = 1.0;
+        // Set the min and max firing range.
+        final double DPAD_SENSITIVITY = 1.0;
         if (gamepad2.dpad_left) {
-            currentConfig.firingRange.minRange -= RANGE_SENSITIVITY;
+            currentConfig.firingRange.minRange -= DPAD_SENSITIVITY;
         } else if (gamepad2.dpad_right) {
-            currentConfig.firingRange.minRange += RANGE_SENSITIVITY;
+            currentConfig.firingRange.minRange += DPAD_SENSITIVITY;
         }
         if (gamepad2.dpad_down) {
-            currentConfig.firingRange.maxRange -= RANGE_SENSITIVITY;
+            currentConfig.firingRange.maxRange -= DPAD_SENSITIVITY;
         } else if (gamepad2.dpad_up) {
-            currentConfig.firingRange.maxRange += RANGE_SENSITIVITY;
+            currentConfig.firingRange.maxRange += DPAD_SENSITIVITY;
         }
+
+        // Set the maximum horizontal firing distance.
+        final double BUMPER_SENSITIVITY = 0.5;
         if (gamepad2.left_bumper) {
-            currentConfig.firingRange.maxHorizontal -= RANGE_SENSITIVITY;
+            currentConfig.firingRange.maxHorizontal -= BUMPER_SENSITIVITY;
         } else if (gamepad2.right_bumper) {
-            currentConfig.firingRange.maxHorizontal += RANGE_SENSITIVITY;
+            currentConfig.firingRange.maxHorizontal += BUMPER_SENSITIVITY;
         }
     }
 
