@@ -407,7 +407,7 @@ public class DriverMode extends CustomLinearOp {
             telemetry.addData("Target ID", "%d", target.id);
             telemetry.addData(
                 "AprilTag pose",
-                "%f, %f, %f in",
+                "%.3f, %.3f, %.3f in",
                 target.ftcPose.x,
                 target.ftcPose.y,
                 target.ftcPose.z
