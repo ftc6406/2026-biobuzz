@@ -6,10 +6,12 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Scanner;
 import java.util.stream.Collectors;
 
 /**
@@ -23,13 +25,23 @@ public class AutoConfigurator extends OpMode {
     public static class AutoConfig {
         private final AllianceColor ALLIANCE_COLOR;
         private final AllianceSide ALLIANCE_SIDE;
+        private final Mode MODE;
+
+        public AutoConfig(
+            AllianceColor allianceColor,
+            AllianceSide allianceSide,
+            Mode mode
+        ) {
+            this.ALLIANCE_COLOR = allianceColor;
+            this.ALLIANCE_SIDE = allianceSide;
+            this.MODE = mode;
+        }
 
         public AutoConfig(
             AllianceColor allianceColor,
             AllianceSide allianceSide
         ) {
-            this.ALLIANCE_COLOR = allianceColor;
-            this.ALLIANCE_SIDE = allianceSide;
+            this(allianceColor, allianceSide, Mode.MATCH);
         }
 
         /**
@@ -68,6 +80,17 @@ public class AutoConfigurator extends OpMode {
     }
 
     /**
+     * What mode to run {@link Auto} in.
+     */
+    public enum Mode {
+        FORWARD_TEST,
+        STRAFE_TEST,
+        SHOOT_TEST,
+        PARK_TEST,
+        MATCH
+    }
+
+    /**
      * The directory that all the files are saved to.
      */
     private static final String DIRECTORY =
@@ -81,6 +104,12 @@ public class AutoConfigurator extends OpMode {
      * The separator used in {@link #CONFIG_FILE}.
      */
     private static final String SEPARATOR = ",";
+
+    /**
+     * Track the mode that the robot is currently set to. Set to
+     * {@link Mode#MATCH} by default.
+     */
+    private static Mode mode = Mode.values()[0];
 
     /**
      * Return the {@link String} stored in {@link #CONFIG_FILE}.
@@ -143,14 +172,23 @@ public class AutoConfigurator extends OpMode {
          * If the file has been corrupted or improperly formatted,
          * default to red near.
          */
-        String[] values = fileString.split(SEPARATOR);
-        try {
-            return new AutoConfig(
-                AllianceColor.valueOf(values[0]),
-                AllianceSide.valueOf(values[1])
-            );
+        try (Scanner scanner = new Scanner(fileString)) {
+            AllianceColor allianceColor = null;
+            AllianceSide allianceSide = null;
+            if (scanner.hasNextLine()) {
+                String[] values = scanner.nextLine().split(SEPARATOR);
+                allianceColor = AllianceColor.valueOf(values[0]);
+                allianceSide = AllianceSide.valueOf(values[1]);
+            }
+
+            if (scanner.hasNextLine()) {
+                mode = Mode.valueOf(scanner.nextLine());
+            }
+
+            return new AutoConfig(allianceColor, allianceSide, mode);
 
         } catch (IndexOutOfBoundsException exception) {
+            // Defaults `mode` to `MATCH`.
             return new AutoConfig(AllianceColor.RED, AllianceSide.NEAR);
         }
     }
@@ -160,6 +198,7 @@ public class AutoConfigurator extends OpMode {
      * {@link #CONFIG_FILE}.
      */
     public void writeConfigFile() {
+        // Set team color and side.
         String positionString = null;
         if (gamepad1.y || gamepad2.y) {
             // Orange button
@@ -181,17 +220,33 @@ public class AutoConfigurator extends OpMode {
             positionString =
                 AllianceColor.BLUE.name() + SEPARATOR + AllianceSide.FAR.name();
         }
-
         // Do nothing if the driver did not press any buttons.
         if (positionString == null) {
             return;
         }
-
         telemetry.addLine(positionString);
 
+        // The mode is stateful.
+        // If up is pressed, go to the next mode.
+        // If down is pressed, go the previous mode.
+        Mode[] modeValues = Mode.values();
+        if (gamepad1.dpad_up) {
+            mode = modeValues[(mode.ordinal() + 1) % modeValues.length];
+
+        } else if (gamepad1.dpad_down) {
+            mode = modeValues[(mode.ordinal() - 1) % modeValues.length];
+        }
+
         // Write the string to the file.
-        try (FileWriter writer = new FileWriter(CONFIG_FILE, false)) {
+        try (
+            BufferedWriter writer =
+                new BufferedWriter(new FileWriter(CONFIG_FILE,
+                false
+            ))
+        ) {
             writer.write(positionString);
+            writer.newLine();
+            writer.write(mode.name());
 
         } catch (IOException e) {
             telemetry.addLine(
@@ -218,7 +273,7 @@ public class AutoConfigurator extends OpMode {
         telemetry.update();
         String fileData = readConfigFile();
         telemetry.addLine((fileData != null)
-                          ? "Current config: " + fileData
+                          ? "Current config:\n" + fileData
                           : "ERROR: FAILED TO READ AUTO CONFIG FROM "
                                 + CONFIG_FILE);
 

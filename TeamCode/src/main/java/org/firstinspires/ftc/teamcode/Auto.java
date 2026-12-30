@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.AutoConfigurator.AllianceColor;
 import org.firstinspires.ftc.teamcode.AutoConfigurator.AllianceSide;
+import org.firstinspires.ftc.teamcode.AutoConfigurator.Mode;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
@@ -13,14 +14,6 @@ import java.util.List;
 
 @Autonomous(name = "Auto")
 public class Auto extends CustomLinearOp {
-    private enum Mode {
-        FORWARD_TEST,
-        STRAFE_TEST,
-        SHOOT_TEST,
-        PARK_TEST,
-        MATCH
-    }
-
     // Start with an isolated test;
     // select MATCH only after testing on the field.
     private static final Mode MODE = Mode.SHOOT_TEST;
