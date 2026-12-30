@@ -14,10 +14,6 @@ import java.util.List;
 
 @Autonomous(name = "Auto")
 public class Auto extends CustomLinearOp {
-    // Start with an isolated test;
-    // select MATCH only after testing on the field.
-    private static final Mode MODE = Mode.SHOOT_TEST;
-
     // Existing TeleOp directions:
     // stick up = negative Y, right trigger = negative X.
     private static final int FORWARD_SIGN = -1;
@@ -65,6 +61,8 @@ public class Auto extends CustomLinearOp {
     @Override
     public void runOpMode() {
         super.runOpMode();
+
+        final Mode MODE = AUTO_CONFIG.getMode();
 
         driveMotors = new DcMotor[]{
             WHEELS.getFrontLeftMotor(),

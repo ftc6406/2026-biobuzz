@@ -45,21 +45,24 @@ public class AutoConfigurator extends OpMode {
         }
 
         /**
-         * Return the alliance color stored in {@link #CONFIG_FILE}.
-         *
-         * @return The alliance color stored in {@link #CONFIG_FILE}.
+         * {@return the alliance color stored in {@link #CONFIG_FILE}}
          */
         public AllianceColor getAllianceColor() {
             return ALLIANCE_COLOR;
         }
 
         /**
-         * Return the alliance side stored in {@link #CONFIG_FILE}.
-         *
-         * @return The alliance side stored in {@link #CONFIG_FILE}.
+         * {@return the alliance side stored in {@link #CONFIG_FILE}}
          */
         public AllianceSide getAllianceSide() {
             return ALLIANCE_SIDE;
+        }
+
+        /**
+         * {@return the mode stored in {@link #CONFIG_FILE}}
+         */
+        public Mode getMode() {
+            return MODE;
         }
     }
 
