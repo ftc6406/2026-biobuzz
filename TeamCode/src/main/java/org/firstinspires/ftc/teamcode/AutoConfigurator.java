@@ -5,14 +5,13 @@ import android.os.Environment;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Scanner;
-import java.util.stream.Collectors;
 
 /**
  * Set the robot's initial state and actions before running {@link Auto}.
@@ -122,58 +121,22 @@ public class AutoConfigurator extends OpMode {
     }
 
     /**
-     * Read the contents of {@link #CONFIG_FILE} as a {@link String} and return
-     * it. Print an error message if it fails.
-     *
-     * @return The contents of {@link #CONFIG_FILE} as a {@link String}. If an
-     * exception occurs, return {@code null}.
-     */
-    public static String readConfigFile() {
-        /*
-         * If the file is unreadable for some reason, return null.
-         */
-        try (
-            BufferedReader buffer = new BufferedReader(new FileReader(
-                CONFIG_FILE))
-        ) {
-            // Read all the lines joined by newlines.
-            String fileString =
-                String.join("\n", buffer.lines().collect(Collectors.joining()))
-                      .trim();
-
-            // If the file is invalid, treat it as invalid.
-            if (fileString.isEmpty()) {
-                throw new IOException(CONFIG_FILE + " is empty.");
-            }
-
-            return fileString;
-
-        } catch (IOException e) {
-            return null;
-        }
-    }
-
-    /**
      * Read the data stored in {@link #CONFIG_FILE} and instantiate an
      * {@link AutoConfig} object to store the information.
      *
      * @return An {@link AutoConfig} instance representing the data in
      * {@link #CONFIG_FILE}.
      */
-    public static AutoConfig parseConfigFile() {
-        String fileString = readConfigFile();
-        // Default to red near.
-        if (fileString == null) {
-            return new AutoConfig(AllianceColor.RED, AllianceSide.NEAR);
-        }
-
+    public static AutoConfig readConfigFile() {
         /*
          * Try to split the file to extract the values.
          *
          * If the file has been corrupted or improperly formatted,
          * default to red near.
          */
-        try (Scanner scanner = new Scanner(fileString)) {
+        try (
+            Scanner scanner = new Scanner(new FileReader(CONFIG_FILE))
+        ) {
             AllianceColor allianceColor = null;
             AllianceSide allianceSide = null;
             if (scanner.hasNextLine()) {
@@ -188,7 +151,7 @@ public class AutoConfigurator extends OpMode {
 
             return new AutoConfig(allianceColor, allianceSide, mode);
 
-        } catch (IndexOutOfBoundsException exception) {
+        } catch (IndexOutOfBoundsException | FileNotFoundException exception) {
             // Defaults `mode` to `MATCH`.
             return new AutoConfig(AllianceColor.RED, AllianceSide.NEAR);
         }
@@ -272,11 +235,15 @@ public class AutoConfigurator extends OpMode {
     @Override
     public void loop() {
         telemetry.update();
-        String fileData = readConfigFile();
-        telemetry.addLine((fileData != null)
-                          ? "Current config:\n" + fileData
-                          : "ERROR: FAILED TO READ AUTO CONFIG FROM "
-                                + CONFIG_FILE);
+        AutoConfig fileData = readConfigFile();
+        telemetry.addLine("Current config:");
+        telemetry.addData(
+            "Starting position",
+            "%s, %s",
+            fileData.ALLIANCE_COLOR,
+            fileData.ALLIANCE_SIDE
+        );
+        telemetry.addData("Mode", "%s", fileData.MODE);
 
         // If the directory and file do not exist, create them.
         try {
