@@ -112,9 +112,7 @@ public class AutoConfigurator extends OpMode {
     private static Mode mode = Mode.values()[0];
 
     /**
-     * Return the {@link String} stored in {@link #CONFIG_FILE}.
-     *
-     * @return The {@link String} stored in {@link #CONFIG_FILE}.
+     * {@return the {@link String} stored in {@link #CONFIG_FILE}}
      */
     public static String getConfigFile() {
         return CONFIG_FILE;
