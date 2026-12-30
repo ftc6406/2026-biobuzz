@@ -209,13 +209,13 @@ public class AutoConfigurator extends OpMode {
         // If the directory and file do not exist, create them.
         try {
             File directory = new File(DIRECTORY);
-            if (!directory.mkdirs()) {
-                throw new IOException(DIRECTORY + "could not be created.");
+            if (directory.mkdirs()) {
+                telemetry.addLine("Directory `" + DIRECTORY + "` created.");
             }
 
             File file = new File(CONFIG_FILE);
-            if (!file.createNewFile()) {
-                throw new IOException(CONFIG_FILE + " could not be created.");
+            if (file.createNewFile()) {
+                telemetry.addLine("File `" + CONFIG_FILE + "` created.");
             }
 
         } catch (IOException e) {
