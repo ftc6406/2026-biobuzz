@@ -256,7 +256,7 @@ public class AutoConfigurator extends OpMode {
             ))
         ) {
             writer.write(
-                currentConfig.allianceSide + "," + currentConfig.allianceColor);
+                currentConfig.allianceColor + "," + currentConfig.allianceSide);
             writer.newLine();
             writer.write(currentConfig.mode.name());
 
