@@ -188,7 +188,6 @@ public class AutoConfigurator extends OpMode {
         if (positionString == null) {
             return;
         }
-        telemetry.addLine(positionString);
 
         // The mode is stateful.
         // If up is pressed, go to the next mode.
