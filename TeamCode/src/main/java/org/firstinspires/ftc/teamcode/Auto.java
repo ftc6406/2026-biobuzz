@@ -137,6 +137,7 @@ public class Auto extends CustomLinearOp {
             } else if (!canRun()) {
                 status = "Stopped or autonomous time limit reached";
             }
+
         } finally {
             stopDrive();
             stopLauncherAndIntakes();
@@ -208,6 +209,7 @@ public class Auto extends CustomLinearOp {
                 target.ftcPose.bearing,
                 target.ftcPose.yaw
             );
+
         } else {
             telemetry.addLine("No alliance target; using encoder navigation");
         }
