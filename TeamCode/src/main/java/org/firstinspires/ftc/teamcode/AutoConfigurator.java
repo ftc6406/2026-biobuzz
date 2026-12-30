@@ -348,6 +348,13 @@ public class AutoConfigurator extends OpMode {
             currentConfig.allianceSide
         );
         telemetry.addData("Mode", "%s", currentConfig.mode);
+        telemetry.addData(
+            "Firing range(min, max, hor):",
+            "%.3f, %.3f, %.3f in",
+            currentConfig.firingRange.minRange,
+            currentConfig.firingRange.maxRange,
+            currentConfig.firingRange.maxHorizontal
+        );
 
         updateCurrentConfig();
     }
