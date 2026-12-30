@@ -260,6 +260,8 @@ public class AutoConfigurator extends OpMode {
             writer.newLine();
             writer.write(currentConfig.mode.name());
 
+            telemetry.addLine("Saved configuration to file.");
+
         } catch (IOException e) {
             telemetry.addLine(
                 "ERROR: FAILED TO WRITE AUTO CONFIG TO " + CONFIG_FILE + "!");
