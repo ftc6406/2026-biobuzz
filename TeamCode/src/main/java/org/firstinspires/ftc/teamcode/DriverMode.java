@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.acmerobotics.roadrunner.PoseVelocity2d;
-import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.AutoConfigurator.FiringRange;
@@ -298,14 +296,29 @@ public class DriverMode extends CustomLinearOp {
     private void startRuntimeLoop() {
         /* Gamepad 1 (Wheel and Webcam Controls) */
 
-        /* Wheel Controls */
-        /*
+        /* Wheel Controls
+         *
          * Drive robot based on joystick input from gamepad1.
-         * Right stick moves the robot forwards and backwards, left stick
-         * turns it.
+         * Right stick moves the robot forwards and backwards,
+         * left stick turns it.
          * The triggers control strafing.
          */
         ControlInput controlInput = processInput();
+        if (controlInput.vertical == 0.0 && controlInput.horizontal == 0.0
+                && controlInput.pivot == 0.0) {
+            if (WHEELS != null) {
+                WHEELS.drive(0);
+            }
+
+        } else {
+            if (WHEELS != null) {
+                WHEELS.drive(
+                    controlInput.horizontal,
+                    controlInput.vertical,
+                    controlInput.pivot
+                );
+            }
+        }
 
         /*
          * If all inputs are within the deadband, stop all four drive motors.
@@ -330,65 +343,33 @@ public class DriverMode extends CustomLinearOp {
             launcherMotor.getCurrentPosition()
         );
 
+        /* First intake. */
         // Take in balls.
-        if (gamepad2.dpad_up) {
+        if (gamepad2.left_stick_y > 0) {
             intakeMotor.setPower(1);
-            intakeMotor2.setPower(-1);
 
         }
         // Shoot out balls.
-        else if (gamepad2.dpad_down) {
+        else if (gamepad2.left_stick_y < 0) {
             intakeMotor.setPower(-1);
-            intakeMotor2.setPower(1);
 
         }
         // Stop intake if no buttons are being pressed.
         else {
             intakeMotor.setPower(0);
-            intakeMotor2.setPower(0);
         }
 
-        /* Wheel controls */
-        if (controlInput.vertical == 0.0 && controlInput.horizontal == 0.0
-                && controlInput.pivot == 0.0) {
-            if (WHEELS != null) {
-                WHEELS.drive(0);
-
-            } else if (MECANUM_DRIVE != null) {
-                // For RoadRunner fallback, send zero drive powers.
-                MECANUM_DRIVE.setDrivePowers(new PoseVelocity2d(
-                    new Vector2d(
-                    0,
-                    0
-                ), 0
-                ));
-            }
+        /* Second intake */
+        // Take in balls.
+        if (gamepad2.right_stick_y > 0) {
+            intakeMotor2.setPower(-1);
+        }
+        // Shoot out balls.
+        else if (gamepad2.right_stick_y < 0) {
+            intakeMotor2.setPower(1);
 
         } else {
-            if (WHEELS != null) {
-                WHEELS.drive(
-                    controlInput.horizontal,
-                    controlInput.vertical,
-                    controlInput.pivot
-                );
-
-            } else if (MECANUM_DRIVE != null) {
-                /*
-                 * For Road Runner fallback, convert our directional commands
-                 *  to the +y forward/+x right convention.
-                 * Note that vertical controls forward/backward; horizontal
-                 * controls strafe; pivot controls rotation.
-                 */
-                PoseVelocity2d velocity = new PoseVelocity2d(
-                    new Vector2d(
-                        controlInput.horizontal,
-                        controlInput.vertical
-                    ),
-                    controlInput.pivot
-                );
-
-                MECANUM_DRIVE.setDrivePowers(velocity);
-            }
+            intakeMotor2.setPower(0);
         }
 
         /* Search for AprilTags. */
