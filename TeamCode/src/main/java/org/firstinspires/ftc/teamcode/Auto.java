@@ -229,6 +229,7 @@ public class Auto extends CustomLinearOp {
 
         try {
             strafeRight(33.0, 1.0);
+            waitForMotors(driveMotors);
 
             // The first pollen is already in the launcher.
             stopLauncherAndIntakes();
@@ -314,7 +315,7 @@ public class Auto extends CustomLinearOp {
                 driveMotors[i].setMode(DcMotor.RunMode.RUN_TO_POSITION);
                 // RUN_TO_POSITION determines direction from its target.
                 driveMotors[i].setPower(
-                    Math.abs(power) * Math.signum(offsets[i]));
+                    Math.abs(power) * -Math.signum(offsets[i]));
             }
 
             moveTime.reset();
