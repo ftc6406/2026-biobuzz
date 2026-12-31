@@ -5,6 +5,7 @@ import android.os.Environment;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -19,6 +20,9 @@ import java.util.Scanner;
  */
 @TeleOp(name = "AutoConfigurator")
 public class AutoConfigurator extends OpMode {
+    /**
+     * Stores the range that the launcher can hit from.
+     */
     public static class FiringRange {
         private double minRange;
         private double maxRange;
@@ -131,6 +135,44 @@ public class AutoConfigurator extends OpMode {
     }
 
     /**
+     * The software loop runs faster than a human can react, causing the buttons
+     * to trigger multiple times for a single press. Using
+     * {@link LinearOpMode#sleep(long)} would cause inputs to freeze for both
+     * users, which is undesirable.
+     */
+    private class InputCooldown {
+        /**
+         * The cooldown in milliseconds.
+         */
+        private final int COOLDOWN;
+        /**
+         * Track when the input was last triggered.
+         */
+        private ElapsedTime lastTriggerTime;
+
+        private InputCooldown(int cooldown) {
+            COOLDOWN = cooldown;
+            lastTriggerTime = new ElapsedTime();
+        }
+
+        /**
+         * {@return whether the cooldown is over, i.e., at least {@link
+         * #COOLDOWN} milliseconds have passed since the input was last
+         * triggered}
+         */
+        private boolean isOver() {
+            return lastTriggerTime.milliseconds() >= COOLDOWN;
+        }
+
+        /**
+         * Reset {@link #lastTriggerTime}.
+         */
+        private void resetTime() {
+            lastTriggerTime.reset();
+        }
+    }
+
+    /**
      * Store whether the robot is on the red or blue alliance.
      */
     public enum AllianceColor {
@@ -178,13 +220,13 @@ public class AutoConfigurator extends OpMode {
     private static AutoConfig currentConfig;
 
     /**
-     * Track the D-pad up to slow down the input frequency.
+     * Track the cooldown of gamepad 1.
      */
-    private boolean previousDpadUp = false;
+    private InputCooldown gamepad1Cooldown = new InputCooldown(50);
     /**
-     * Track the D-pad down to slow down the input frequency.
+     * Track the cooldown of gamepad 2.
      */
-    private boolean previousDpadDown = false;
+    private InputCooldown gamepad2Cooldown = new InputCooldown(50);
 
     /**
      * {@return the file path stored in {@link #CONFIG_FILE}}
@@ -244,70 +286,83 @@ public class AutoConfigurator extends OpMode {
      * Listen to user input and update {@link #currentConfig} to match.
      */
     public void updateCurrentConfig() {
-        // Set team color and side.
-        if (gamepad1.y || gamepad2.y) {
-            // Orange button
-            currentConfig.allianceColor = AllianceColor.RED;
-            currentConfig.allianceSide = AllianceSide.NEAR;
+        // Gamepad 1
+        if (gamepad1Cooldown.isOver()) {
+            // Set team color and side.
+            if (gamepad1.y) {
+                // Orange button
+                gamepad1Cooldown.resetTime();
+                currentConfig.allianceColor = AllianceColor.RED;
+                currentConfig.allianceSide = AllianceSide.NEAR;
 
-        } else if (gamepad1.b || gamepad2.b) {
-            // Red button
-            currentConfig.allianceColor = AllianceColor.RED;
-            currentConfig.allianceSide = AllianceSide.FAR;
+            } else if (gamepad1.b) {
+                // Red button
+                gamepad1Cooldown.resetTime();
+                currentConfig.allianceColor = AllianceColor.RED;
+                currentConfig.allianceSide = AllianceSide.FAR;
 
-        } else if (gamepad1.a || gamepad2.a) {
-            // Green button
-            currentConfig.allianceColor = AllianceColor.BLUE;
-            currentConfig.allianceSide = AllianceSide.NEAR;
+            } else if (gamepad1.a) {
+                // Green button
+                gamepad1Cooldown.resetTime();
+                currentConfig.allianceColor = AllianceColor.BLUE;
+                currentConfig.allianceSide = AllianceSide.NEAR;
 
-        } else if (gamepad1.x || gamepad2.x) {
-            // Blue button
-            currentConfig.allianceColor = AllianceColor.BLUE;
-            currentConfig.allianceSide = AllianceSide.FAR;
+            } else if (gamepad1.x || gamepad2.x) {
+                // Blue button
+                gamepad1Cooldown.resetTime();
+                currentConfig.allianceColor = AllianceColor.BLUE;
+                currentConfig.allianceSide = AllianceSide.FAR;
+            }
+
+            // The mode is stateful.
+            // If up is pressed, go to the next mode.
+            // If down is pressed, go the previous mode.
+            Mode[] modeValues = Mode.values();
+            if (gamepad1.dpad_up && gamepad1Cooldown.isOver()) {
+                gamepad1Cooldown.resetTime();
+                currentConfig.mode =
+                    modeValues[Math.floorMod(
+                        currentConfig.mode.ordinal() + 1,
+                        modeValues.length
+                    )];
+            } else if (gamepad1.dpad_down && gamepad1Cooldown.isOver()) {
+                gamepad1Cooldown.resetTime();
+                currentConfig.mode =
+                    modeValues[Math.floorMod(
+                        currentConfig.mode.ordinal() - 1,
+                        modeValues.length
+                    )];
+            }
         }
 
-        // The mode is stateful.
-        // If up is pressed, go to the next mode.
-        // If down is pressed, go the previous mode.
-        Mode[] modeValues = Mode.values();
+        // Gamepad 2
+        if (gamepad2Cooldown.isOver()) {
+            // Set the min and max firing range.
+            final double DPAD_SENSITIVITY = 1.0;
+            if (gamepad2.dpad_left) {
+                gamepad2Cooldown.resetTime();
+                currentConfig.firingRange.minRange -= DPAD_SENSITIVITY;
+            } else if (gamepad2.dpad_right) {
+                gamepad2Cooldown.resetTime();
+                currentConfig.firingRange.minRange += DPAD_SENSITIVITY;
+            }
+            if (gamepad2.dpad_down) {
+                gamepad2Cooldown.resetTime();
+                currentConfig.firingRange.maxRange -= DPAD_SENSITIVITY;
+            } else if (gamepad2.dpad_up) {
+                gamepad2Cooldown.resetTime();
+                currentConfig.firingRange.maxRange += DPAD_SENSITIVITY;
+            }
 
-        if (gamepad1.dpad_up && !previousDpadUp) {
-            currentConfig.mode =
-                modeValues[Math.floorMod(
-                    currentConfig.mode.ordinal() + 1,
-                    modeValues.length
-                )];
-
-        } else if (gamepad1.dpad_down && !previousDpadDown) {
-            currentConfig.mode =
-                modeValues[Math.floorMod(
-                    currentConfig.mode.ordinal() - 1,
-                    modeValues.length
-                )];
-        }
-
-        previousDpadUp = gamepad1.dpad_up;
-        previousDpadDown = gamepad1.dpad_down;
-
-        // Set the min and max firing range.
-        final double DPAD_SENSITIVITY = 1.0;
-        if (gamepad2.dpad_left) {
-            currentConfig.firingRange.minRange -= DPAD_SENSITIVITY;
-        } else if (gamepad2.dpad_right) {
-            currentConfig.firingRange.minRange += DPAD_SENSITIVITY;
-        }
-        if (gamepad2.dpad_down) {
-            currentConfig.firingRange.maxRange -= DPAD_SENSITIVITY;
-        } else if (gamepad2.dpad_up) {
-            currentConfig.firingRange.maxRange += DPAD_SENSITIVITY;
-        }
-
-        // Set the maximum horizontal firing distance.
-        final double BUMPER_SENSITIVITY = 0.01;
-        if (gamepad2.left_bumper) {
-            currentConfig.firingRange.maxHorizontal -= BUMPER_SENSITIVITY;
-        } else if (gamepad2.right_bumper) {
-            currentConfig.firingRange.maxHorizontal += BUMPER_SENSITIVITY;
+            // Set the maximum horizontal firing distance.
+            final double BUMPER_SENSITIVITY = 0.01;
+            if (gamepad2.left_bumper) {
+                gamepad2Cooldown.resetTime();
+                currentConfig.firingRange.maxHorizontal -= BUMPER_SENSITIVITY;
+            } else if (gamepad2.right_bumper) {
+                gamepad2Cooldown.resetTime();
+                currentConfig.firingRange.maxHorizontal += BUMPER_SENSITIVITY;
+            }
         }
     }
 
@@ -318,6 +373,9 @@ public class AutoConfigurator extends OpMode {
         telemetry.addLine("Green button for near blue");
         telemetry.addLine("Blue button for far blue");
         telemetry.update();
+
+        gamepad1Cooldown.lastTriggerTime.reset();
+        gamepad2Cooldown.lastTriggerTime.reset();
 
         // If the directory and file do not exist, create them.
         try {
