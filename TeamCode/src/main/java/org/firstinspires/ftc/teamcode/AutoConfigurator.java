@@ -366,7 +366,7 @@ public class AutoConfigurator extends OpMode {
         );
 
         // Set the maximum horizontal firing distance.
-        final double BUMPER_SENSITIVITY = 0.01;
+        final double BUMPER_SENSITIVITY = 0.125;
         GAMEPAD2_COOLDOWN.attemptInput(
             gamepad2.left_bumper,
             () -> currentConfig.firingRange.maxHorizontal -= BUMPER_SENSITIVITY
