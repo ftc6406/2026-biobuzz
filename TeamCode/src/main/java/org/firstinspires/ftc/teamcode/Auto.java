@@ -307,10 +307,11 @@ public class Auto extends CustomLinearOp {
                 motor.setTargetPosition(targets[i]);
             }
 
-            for (DcMotor motor : driveMotors) {
-                motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            for (int i = 0; i < driveMotors.length; i++) {
+                driveMotors[i].setMode(DcMotor.RunMode.RUN_TO_POSITION);
                 // RUN_TO_POSITION determines direction from its target.
-                motor.setPower(Math.abs(power));
+                driveMotors[i].setPower(
+                    Math.abs(power) * Math.signum(offsets[i]));
             }
 
             moveTime.reset();
