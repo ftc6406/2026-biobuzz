@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import android.os.Environment;
 
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -57,7 +58,7 @@ public class AutoConfigurator extends OpMode {
      */
     public static class AutoConfig {
         /**
-         * Stores three elements: [min range, max range, lateral halfwidth]
+         * Stores three elements: [min range, max range, max horizontal]
          */
         private final FiringRange firingRange;
         private AllianceColor allianceColor;
@@ -212,16 +213,19 @@ public class AutoConfigurator extends OpMode {
         try (
             Scanner scanner = new Scanner(new FileReader(CONFIG_FILE))
         ) {
+            // Reda the starting position.
             if (scanner.hasNextLine()) {
                 String[] values = scanner.nextLine().split(SEPARATOR);
                 allianceColor = AllianceColor.valueOf(values[0]);
                 allianceSide = AllianceSide.valueOf(values[1]);
             }
 
+            // Read what mode to run.
             if (scanner.hasNextLine()) {
                 mode = Mode.valueOf(scanner.nextLine());
             }
 
+            // Read the firing range.
             if (scanner.hasNextLine()) {
                 String[] values = scanner.nextLine().split(SEPARATOR);
                 firingRange.minRange = Double.parseDouble(values[0]);
@@ -373,7 +377,6 @@ public class AutoConfigurator extends OpMode {
             writer.write(currentConfig.firingRange.minRange + ","
                              + currentConfig.firingRange.maxRange + ","
                              + currentConfig.firingRange.maxHorizontal);
-
             telemetry.addLine("Saved configuration to file.");
 
         } catch (IOException e) {
