@@ -347,7 +347,7 @@ public class AutoConfigurator extends OpMode {
         );
 
         // Set the min and max firing range.
-        final double DPAD_SENSITIVITY = 1.0;
+        final double DPAD_SENSITIVITY = 0.5;
         GAMEPAD2_COOLDOWN.attemptInput(
             gamepad2.dpad_left,
             () -> currentConfig.firingRange.minRange -= DPAD_SENSITIVITY
