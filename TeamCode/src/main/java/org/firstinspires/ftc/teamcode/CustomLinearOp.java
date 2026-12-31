@@ -25,9 +25,9 @@ import java.util.Set;
 public class CustomLinearOp extends LinearOpMode {
     /* Robot systems */
     /**
-     * Whether the robot will automatically sleep after each command.
+     * Whether the robot will automatically wait after each motor movement.
      */
-    protected boolean autoSleepEnabled;
+    protected boolean autoWaitEnabled;
 
     /**
      * Use for our own system.
@@ -165,14 +165,14 @@ public class CustomLinearOp extends LinearOpMode {
     }
 
     /**
-     * Sleeps the robot while any motors are running.
+     * Wait while any motors are running.
      */
     public void waitForMotors() {
         waitForMotors(getAllDcMotors());
     }
 
     /**
-     * Sleeps the robot while the given motors are running.
+     * Wait while the given motors are running.
      *
      * @param motors The motors to wait for.
      */
@@ -181,12 +181,12 @@ public class CustomLinearOp extends LinearOpMode {
     }
 
     /**
-     * Sleeps the robot while the given motors are running.
+     * Wait while the given motors are running.
      *
      * @param motors The motors that are running.
      */
     public void waitForMotors(Set<DcMotor> motors) {
-        // Sleep while any of the motors are still running.
+        // Wait while any of the motors are still running.
         while (opModeIsActive() && motors.stream().anyMatch(DcMotor::isBusy)) {
             idle();
         }
@@ -421,7 +421,7 @@ public class CustomLinearOp extends LinearOpMode {
      */
     @Override
     public void runOpMode() {
-        autoSleepEnabled = true;
+        autoWaitEnabled = true;
 
         AUTO_CONFIG = AutoConfigurator.readConfigFile();
         telemetry.addData(

@@ -88,7 +88,7 @@ public class Auto extends CustomLinearOp {
             telemetry.addLine("Verify mode, starting position and clear path.");
             reportAprilTagTarget();
             telemetry.update();
-            sleep(100);
+            `sleep(100);
         }
 
         waitForStart();
