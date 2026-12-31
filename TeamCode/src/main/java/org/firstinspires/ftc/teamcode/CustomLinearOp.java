@@ -22,7 +22,7 @@ import java.util.Set;
  * A custom linear opmode to be used as a basis for {@link Auto} and
  * {@link DriverMode}.
  */
-public class CustomLinearOp extends LinearOpMode {
+public abstract class CustomLinearOp extends LinearOpMode {
     /* Robot systems */
     /**
      * Whether the robot will automatically wait after each motor movement.

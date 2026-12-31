@@ -353,15 +353,6 @@ public class DriverMode extends CustomLinearOp {
                 && controlInput.pivot == 0.0) {
             if (WHEELS != null) {
                 WHEELS.drive(0);
-
-            } else if (MECANUM_DRIVE != null) {
-                // For RoadRunner fallback, send zero drive powers.
-                MECANUM_DRIVE.setDrivePowers(new PoseVelocity2d(
-                    new Vector2d(
-                    0,
-                    0
-                ), 0
-                ));
             }
 
         } else {
@@ -371,23 +362,6 @@ public class DriverMode extends CustomLinearOp {
                     controlInput.vertical,
                     controlInput.pivot
                 );
-
-            } else if (MECANUM_DRIVE != null) {
-                /*
-                 * For Road Runner fallback, convert our directional commands
-                 *  to the +y forward/+x right convention.
-                 * Note that vertical controls forward/backward; horizontal
-                 * controls strafe; pivot controls rotation.
-                 */
-                PoseVelocity2d velocity = new PoseVelocity2d(
-                    new Vector2d(
-                        controlInput.horizontal,
-                        controlInput.vertical
-                    ),
-                    controlInput.pivot
-                );
-
-                MECANUM_DRIVE.setDrivePowers(velocity);
             }
         }
 
