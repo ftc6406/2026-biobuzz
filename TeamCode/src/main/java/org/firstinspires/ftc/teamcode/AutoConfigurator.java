@@ -163,18 +163,22 @@ public class AutoConfigurator extends OpMode {
             return LAST_INPUT_TIME.milliseconds() >= COOLDOWN;
         }
 
+
         /**
-         * Check whether the cooldown is over. If true, reset the timer.
-         * Internally uses {@link #isOver()}.
+         * Check whether the cooldown is over and the given condition is
+         * fulfilled. If true, reset the timer. Internally uses
+         * {@link #isOver()}.
          *
-         * @return Whether the cooldown is over.
+         * @param condition The condition for the input.
+         * @return Whether the cooldown is over and the given condition is
+         * fulfilled.
          */
-        private boolean attemptInput() {
-            boolean cooldownOver = isOver();
-            if (cooldownOver) {
+        private boolean attemptInput(boolean condition) {
+            boolean attemptSucceeded = isOver() && condition;
+            if (attemptSucceeded) {
                 LAST_INPUT_TIME.reset();
             }
-            return cooldownOver;
+            return attemptSucceeded;
         }
     }
 
@@ -294,22 +298,22 @@ public class AutoConfigurator extends OpMode {
     public void updateCurrentConfig() {
         /* Gamepad 1*/
         // Set team color and side.
-        if (gamepad1.y && GAMEPAD1_COOLDOWN.attemptInput()) {
+        if (GAMEPAD1_COOLDOWN.attemptInput(gamepad1.y)) {
             // Orange button
             currentConfig.allianceColor = AllianceColor.RED;
             currentConfig.allianceSide = AllianceSide.NEAR;
 
-        } else if (gamepad1.b && GAMEPAD1_COOLDOWN.attemptInput()) {
+        } else if (GAMEPAD1_COOLDOWN.attemptInput(gamepad1.b)) {
             // Red button
             currentConfig.allianceColor = AllianceColor.RED;
             currentConfig.allianceSide = AllianceSide.FAR;
 
-        } else if (gamepad1.a && GAMEPAD1_COOLDOWN.attemptInput()) {
+        } else if (GAMEPAD1_COOLDOWN.attemptInput(gamepad1.a)) {
             // Green button
             currentConfig.allianceColor = AllianceColor.BLUE;
             currentConfig.allianceSide = AllianceSide.NEAR;
 
-        } else if (gamepad1.x && GAMEPAD1_COOLDOWN.attemptInput()) {
+        } else if (GAMEPAD1_COOLDOWN.attemptInput(gamepad1.x)) {
             // Blue button
             currentConfig.allianceColor = AllianceColor.BLUE;
             currentConfig.allianceSide = AllianceSide.FAR;
@@ -319,13 +323,13 @@ public class AutoConfigurator extends OpMode {
         // If up is pressed, go to the next mode.
         // If down is pressed, go the previous mode.
         Mode[] modeValues = Mode.values();
-        if (gamepad1.dpad_up && GAMEPAD1_COOLDOWN.attemptInput()) {
+        if (GAMEPAD1_COOLDOWN.attemptInput(gamepad1.dpad_up)) {
             currentConfig.mode =
                 modeValues[Math.floorMod(
                     currentConfig.mode.ordinal() + 1,
                     modeValues.length
                 )];
-        } else if (gamepad1.dpad_down && GAMEPAD1_COOLDOWN.attemptInput()) {
+        } else if (GAMEPAD1_COOLDOWN.attemptInput(gamepad1.dpad_down)) {
             currentConfig.mode =
                 modeValues[Math.floorMod(
                     currentConfig.mode.ordinal() - 1,
@@ -336,22 +340,22 @@ public class AutoConfigurator extends OpMode {
         /* Gamepad 2 */
         // Set the min and max firing range.
         final double DPAD_SENSITIVITY = 1.0;
-        if (gamepad2.dpad_left && GAMEPAD2_COOLDOWN.attemptInput()) {
+        if (GAMEPAD2_COOLDOWN.attemptInput(gamepad2.dpad_left)) {
             currentConfig.firingRange.minRange -= DPAD_SENSITIVITY;
-        } else if (gamepad2.dpad_right && GAMEPAD2_COOLDOWN.attemptInput()) {
+        } else if (GAMEPAD2_COOLDOWN.attemptInput(gamepad2.dpad_right)) {
             currentConfig.firingRange.minRange += DPAD_SENSITIVITY;
         }
-        if (gamepad2.dpad_down && GAMEPAD2_COOLDOWN.attemptInput()) {
+        if (GAMEPAD2_COOLDOWN.attemptInput(gamepad2.dpad_down)) {
             currentConfig.firingRange.maxRange -= DPAD_SENSITIVITY;
-        } else if (gamepad2.dpad_up && GAMEPAD2_COOLDOWN.attemptInput()) {
+        } else if (GAMEPAD2_COOLDOWN.attemptInput(gamepad2.dpad_up)) {
             currentConfig.firingRange.maxRange += DPAD_SENSITIVITY;
         }
 
         // Set the maximum horizontal firing distance.
         final double BUMPER_SENSITIVITY = 0.01;
-        if (gamepad2.left_bumper && GAMEPAD2_COOLDOWN.attemptInput()) {
+        if (GAMEPAD2_COOLDOWN.attemptInput(gamepad2.left_bumper)) {
             currentConfig.firingRange.maxHorizontal -= BUMPER_SENSITIVITY;
-        } else if (gamepad2.right_bumper && GAMEPAD2_COOLDOWN.attemptInput()) {
+        } else if (GAMEPAD2_COOLDOWN.attemptInput(gamepad2.right_bumper)) {
             currentConfig.firingRange.maxHorizontal += BUMPER_SENSITIVITY;
         }
     }
