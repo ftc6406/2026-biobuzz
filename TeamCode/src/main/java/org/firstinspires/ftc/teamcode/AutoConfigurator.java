@@ -350,7 +350,7 @@ public class AutoConfigurator extends OpMode {
         );
         telemetry.addData("Mode", "%s", currentConfig.mode);
         telemetry.addData(
-            "Firing range(min, max, hor):",
+            "Firing range (min, max, hor):",
             "%.3f, %.3f, %.3f in",
             currentConfig.firingRange.minRange,
             currentConfig.firingRange.maxRange,
