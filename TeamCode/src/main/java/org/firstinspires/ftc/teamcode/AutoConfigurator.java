@@ -324,7 +324,6 @@ public class AutoConfigurator extends OpMode {
             }
         );
 
-
         // The mode is stateful.
         // If up is pressed, go to the next mode.
         // If down is pressed, go the previous mode.
