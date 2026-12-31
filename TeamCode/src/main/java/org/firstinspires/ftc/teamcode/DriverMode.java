@@ -343,34 +343,10 @@ public class DriverMode extends CustomLinearOp {
             launcherMotor.getCurrentPosition()
         );
 
-        /* First intake. */
-        // Take in balls.
-        if (gamepad2.left_stick_y > 0) {
-            intakeMotor.setPower(1);
-
-        }
-        // Shoot out balls.
-        else if (gamepad2.left_stick_y < 0) {
-            intakeMotor.setPower(-1);
-
-        }
-        // Stop intake if no buttons are being pressed.
-        else {
-            intakeMotor.setPower(0);
-        }
-
-        /* Second intake */
-        // Take in balls.
-        if (gamepad2.right_stick_y > 0) {
-            intakeMotor2.setPower(-1);
-        }
-        // Shoot out balls.
-        else if (gamepad2.right_stick_y < 0) {
-            intakeMotor2.setPower(1);
-
-        } else {
-            intakeMotor2.setPower(0);
-        }
+        // Primary intake: up takes in balls, and down ejects them.
+        intakeMotor.setPower(Math.signum(gamepad2.left_stick_y));
+        // Secondary intake: up takes in balls, and down ejects them.
+        intakeMotor2.setPower(-Math.signum(gamepad2.right_stick_y));
 
         /* Search for AprilTags. */
         List<AprilTagDetection> detections = WEBCAM.getAprilTagDetections();
