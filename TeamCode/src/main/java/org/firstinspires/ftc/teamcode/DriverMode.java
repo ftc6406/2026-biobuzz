@@ -4,6 +4,7 @@ import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.AutoConfigurator.FiringRange;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
@@ -346,6 +347,22 @@ public class DriverMode extends CustomLinearOp {
         else {
             intakeMotor.setPower(0);
             intakeMotor2.setPower(0);
+        }
+
+        int red = colorSensor.red();
+        int green = colorSensor.green();
+        int blue = colorSensor.blue();
+        int alpha = colorSensor.alpha();
+
+        if (colorSensor.getDistance(DistanceUnit.CM) <= 4) {
+            telemetry.addData(
+                "Ball RGBA",
+                "%d / %d / %d / %d",
+                red,
+                green,
+                blue,
+                alpha
+            );
         }
 
         /* Wheel controls */

@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareDevice;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.hardwaresystems.Arm;
@@ -82,6 +85,7 @@ public class CustomLinearOp extends LinearOpMode {
      */
     protected AutoConfigurator.AutoConfig AUTO_CONFIG;
 
+    protected RevColorSensorV3 colorSensor;
     public Set<DcMotor> getAllDcMotors() {
         HashSet<DcMotor> motors = new HashSet<>();
         // hardware.dcMotor stores all the DcMotors as name-device pairs.
@@ -419,6 +423,9 @@ public class CustomLinearOp extends LinearOpMode {
         intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
         intakeMotor2 = hardwareMap.get(DcMotor.class, "intakeMotor2");
 
+        colorSensor = hardwareMap.get(RevColorSensorV3.class, "colorSensor");
+        colorSensor.enableLed(true);
+
         /*
          * Get camera ID to stream.
          * TODO: Currently not working.
@@ -439,6 +446,7 @@ public class CustomLinearOp extends LinearOpMode {
         launcherMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
 
         // Subclasses wait for Start after their own initialization.
     }
