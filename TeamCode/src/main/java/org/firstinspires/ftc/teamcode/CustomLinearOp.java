@@ -232,13 +232,11 @@ public class CustomLinearOp extends LinearOpMode {
             // The wheel circumference is 4 inches in diameter multiplied by π.
             double wheelCircumference = 4.0 * Math.PI;
             // TODO: Replace `1.0` with the actual gear ratio.
-            double gearRatio = 1.0;
+            double gearRatio = 1 / 20.0;
             // TODO: Change the motor type as necessary.
-            double ticksPerInch = (
+            double ticksPerInch =
                 frontLeftMotor.getMotorType().getTicksPerRev() * gearRatio
-                    / wheelCircumference
-            );
-
+                    / wheelCircumference;
 
             MecanumWheels.Builder builder = new MecanumWheels.Builder()
                                                 // TODO: Approximate
