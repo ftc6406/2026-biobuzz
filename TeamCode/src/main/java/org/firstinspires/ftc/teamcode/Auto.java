@@ -14,6 +14,8 @@ import java.util.List;
 
 @Autonomous(name = "Auto")
 public class Auto extends CustomLinearOp {
+    private static final double NEAR_SHOOT_STRAFE = 33;
+
     // Existing TeleOp directions:
     // stick up = negative Y, right trigger = negative X.
     private static final int FORWARD_SIGN = -1;
@@ -31,9 +33,9 @@ public class Auto extends CustomLinearOp {
     // Adjust on the actual field to account for the robot size and wall gaps.
     private static final double WALL_CLEARANCE = 4.0;
     private static final double RED_NEAR_FORWARD = 33.0;
-    private static final double RED_NEAR_RIGHT = 81.0;
+    private static final double RED_NEAR_RIGHT = 52.0;
     private static final double BLUE_NEAR_FORWARD = 33.0;
-    private static final double BLUE_NEAR_RIGHT = 81.0;
+    private static final double BLUE_NEAR_RIGHT = 52.0;
     private static final double RED_FAR_FORWARD = 79.0;
     private static final double BLUE_FAR_FORWARD = 55.0;
 
@@ -122,10 +124,13 @@ public class Auto extends CustomLinearOp {
                     success = park(allianceColor, allianceSide);
                     break;
                 case MATCH:
-                    // Only the Near positions shoot. Far retains all preloads.
-                    success = (
-                        allianceSide == AllianceSide.FAR || shootFourPollen()
-                    ) && park(allianceColor, allianceSide);
+                    if (allianceSide == AllianceSide.NEAR) {
+                        success = strafeRight(NEAR_SHOOT_STRAFE, STRAFE_POWER)
+                                      && shootFourPollen()
+                                      && park(allianceColor, allianceSide);
+                    } else {
+                        success = park(allianceColor, allianceSide);
+                    }
                     break;
                 default:
                     success = false;
@@ -152,8 +157,10 @@ public class Auto extends CustomLinearOp {
     ) {
         // With our four confirmed headings, right always clears the starting
         // wall.
-        if (!strafeRight(WALL_CLEARANCE, TEST_POWER)) {
-            return false;
+        if (allianceSide == AllianceSide.FAR) {
+            if (!strafeRight(WALL_CLEARANCE, TEST_POWER)) {
+                return false;
+            }
         }
 
         if (allianceSide == AllianceSide.NEAR) {
