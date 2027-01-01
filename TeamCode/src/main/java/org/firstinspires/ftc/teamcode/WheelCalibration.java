@@ -4,6 +4,8 @@ import android.os.Environment;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import java.util.List;
+
 @TeleOp(name = "Wheel Calibration")
 public class WheelCalibration extends CustomLinearOp {
     /**
@@ -18,7 +20,7 @@ public class WheelCalibration extends CustomLinearOp {
     private static final String CONFIG_FILE =
         DIRECTORY + "wheel-calibration.csv";
 
-    private float[] ticks_per_inch;
+    private List<Double> ticks_per_inch;
 
     @Override
     public void runOpMode() {

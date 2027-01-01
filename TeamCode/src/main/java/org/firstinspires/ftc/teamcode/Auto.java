@@ -22,7 +22,8 @@ public class Auto extends CustomLinearOp {
     // Initial estimates from CustomLinearOp.
     // Calibrate both on the actual robot.
     private static final double WHEEL_DIAMETER_INCHES = 4.0;
-    private static final double GEAR_RATIO = 1.0;
+    private static final double GEAR_RATIO = 1 / 20.0;
+    ;
     private static final double FORWARD_CORRECTION = 1.0;
     private static final double STRAFE_CORRECTION = 1.15;
 
@@ -227,6 +228,9 @@ public class Auto extends CustomLinearOp {
         telemetry.update();
 
         try {
+            strafeRight(33.0, 1.0);
+            waitForMotors(driveMotors);
+
             // The first pollen is already in the launcher.
             stopLauncherAndIntakes();
             launcherMotor.setPower(LAUNCHER_POWER);
@@ -311,7 +315,7 @@ public class Auto extends CustomLinearOp {
                 driveMotors[i].setMode(DcMotor.RunMode.RUN_TO_POSITION);
                 // RUN_TO_POSITION determines direction from its target.
                 driveMotors[i].setPower(
-                    Math.abs(power) * Math.signum(offsets[i]));
+                    Math.abs(power) * -Math.signum(offsets[i]));
             }
 
             moveTime.reset();

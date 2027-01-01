@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.acmerobotics.roadrunner.PoseVelocity2d;
-import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.AutoConfigurator.FiringRange;
@@ -298,14 +296,29 @@ public class DriverMode extends CustomLinearOp {
     private void startRuntimeLoop() {
         /* Gamepad 1 (Wheel and Webcam Controls) */
 
-        /* Wheel Controls */
-        /*
+        /* Wheel Controls
+         *
          * Drive robot based on joystick input from gamepad1.
-         * Right stick moves the robot forwards and backwards, left stick
-         * turns it.
+         * Right stick moves the robot forwards and backwards,
+         * left stick turns it.
          * The triggers control strafing.
          */
         ControlInput controlInput = processInput();
+        if (controlInput.vertical == 0.0 && controlInput.horizontal == 0.0
+                && controlInput.pivot == 0.0) {
+            if (WHEELS != null) {
+                WHEELS.drive(0);
+            }
+
+        } else {
+            if (WHEELS != null) {
+                WHEELS.drive(
+                    controlInput.horizontal,
+                    controlInput.vertical,
+                    controlInput.pivot
+                );
+            }
+        }
 
         /*
          * If all inputs are within the deadband, stop all four drive motors.
@@ -330,40 +343,10 @@ public class DriverMode extends CustomLinearOp {
             launcherMotor.getCurrentPosition()
         );
 
-        // Take in balls.
-        if (gamepad2.dpad_up) {
-            intakeMotor.setPower(1);
-            intakeMotor2.setPower(-1);
-
-        }
-        // Shoot out balls.
-        else if (gamepad2.dpad_down) {
-            intakeMotor.setPower(-1);
-            intakeMotor2.setPower(1);
-
-        }
-        // Stop intake if no buttons are being pressed.
-        else {
-            intakeMotor.setPower(0);
-            intakeMotor2.setPower(0);
-        }
-
-        /* Wheel controls */
-        if (controlInput.vertical == 0.0 && controlInput.horizontal == 0.0
-                && controlInput.pivot == 0.0) {
-            if (WHEELS != null) {
-                WHEELS.drive(0);
-            }
-
-        } else {
-            if (WHEELS != null) {
-                WHEELS.drive(
-                    controlInput.horizontal,
-                    controlInput.vertical,
-                    controlInput.pivot
-                );
-            }
-        }
+        // Primary intake: up takes in balls, and down ejects them.
+        intakeMotor.setPower(Math.signum(gamepad2.left_stick_y));
+        // Secondary intake: up takes in balls, and down ejects them.
+        intakeMotor2.setPower(-Math.signum(gamepad2.right_stick_y));
 
         /* Search for AprilTags. */
         List<AprilTagDetection> detections = WEBCAM.getAprilTagDetections();
