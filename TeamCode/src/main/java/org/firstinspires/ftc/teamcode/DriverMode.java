@@ -354,7 +354,8 @@ public class DriverMode extends CustomLinearOp {
         int blue = colorSensor.blue();
         int alpha = colorSensor.alpha();
 
-        if (colorSensor.getDistance(DistanceUnit.CM) <= 4) {
+        if (colorSensor.getDistance(DistanceUnit.CM) <= 2) {
+            gamepad2.rumble(10);
             telemetry.addData(
                 "Ball RGBA",
                 "%d / %d / %d / %d",
@@ -363,6 +364,7 @@ public class DriverMode extends CustomLinearOp {
                 blue,
                 alpha
             );
+
         }
 
         /* Wheel controls */
